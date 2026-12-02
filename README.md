@@ -13,15 +13,16 @@ Tài liệu phân tích đề tài **M50**, publish bằng **GitHub Pages**.
 | Mục | Nội dung |
 |---|---|
 | 01 | Vị trí trong danh sách đề tài |
-| 02 | M50 là bài toán về cái gì |
-| 03 | Nó giải quyết vấn đề gì |
-| 04 | Ý tưởng cốt lỗi — **bước chọn hard cases** |
-| 05 | Đầu ra cuối cùng |
-| 06 | Kiểm tra & QC |
-| 07 | Kịch bản demo |
-| 08 | Tính ứng dụng |
-| 09 | Rủi ro & bẫy cần tránh |
-| 10 | Tham khảo: Day19 |
+| 02 | Đề tài gốc (nguyên văn) |
+| 03 | M50 là bài toán về cái gì |
+| 04 | Nó giải quyết vấn đề gì |
+| 05 | Ý tưởng cốt lỗi — bước chọn hard cases |
+| 06 | Đầu ra cuối cùng |
+| 07 | Kiểm tra & QC |
+| 08 | Kịch bản demo |
+| 09 | Tính ứng dụng |
+| 10 | Rủi ro & bẫy cần tránh |
+| 11 | Tham khảo: Day19 |
 
 ---
 
@@ -31,6 +32,7 @@ Tài liệu phân tích đề tài **M50**, publish bằng **GitHub Pages**.
 .
 ├── index.html      ← toàn bộ nội dung (tự chứa, không phụ thuộc file ngoài)
 ├── README.md
+├── .nojekyll       ← tắt Jekyll, Pages serve file thẳng (build nhanh & ổn định)
 └── .gitignore      ← chặn các file nguồn & file nội bộ của nhóm
 ```
 
@@ -93,3 +95,4 @@ Dòng **"Cập nhật lần cuối"** ở footer **tự động** lấy từ com
 
 - Repo này chỉ publish **tài liệu phân tích**. Các file nguồn (đề tài gốc, tài liệu lớp, báo cáo nội bộ) đã được `.gitignore` loại trừ và **không** được commit.
 - Nội dung phê bịch / rủi ro / gợi ý triển khai là **suy luận** từ mô tả đề tài, không trích dẫn trực tiếp từ tài liệu gốc.
+- Có `.nojekyll` nên Pages không chạy Jekyll → không bao giờ lỗi build do `README.md` hay file `.md` khác. Muốn deploy bằng Actions thì xem [Trang web chính thức của GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow).

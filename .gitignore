@@ -11,6 +11,10 @@ bao-cao-tuan-4-buoi-1.md
 *- Copy.html
 *Copy*.html
 
+# Script/helper tạm
+_wait.py
+_*.py
+
 # OS / editor
 .DS_Store
 Thumbs.db
