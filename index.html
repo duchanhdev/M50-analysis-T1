@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M50 — End-to-End Human-in-the-Loop Annotation Lab | Phân tích &amp; kế hoạch</title>
+<style>
+:root{
+  --bg:#0b0f14;
+  --bg-soft:#111721;
+  --panel:#151c26;
+  --panel-2:#1a2330;
+  --panel-3:#1e2836;
+  --line:#263243;
+  --line-soft:#1e2733;
+  --txt:#e8eef5;
+  --txt-dim:#9dabbb;
+  --txt-faint:#6d7b8c;
+  --accent:#4da3ff;
+  --accent-2:#5fd6a8;
+  --warn:#ffb454;
+  --danger:#ff7a85;
+  --violet:#b78cff;
+  --gold:#ffd479;
+  --radius:14px;
+  --mono:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,monospace;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--sans);
+  line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 460px at 10% -6%, rgba(77,163,255,.14), transparent 60%),
+    radial-gradient(720px 400px at 94% 2%, rgba(183,140,255,.10), transparent 60%);
+}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 110px}
+
+/* ============ HEADER ============ */
+header.hero{padding:58px 0 34px;border-bottom:1px solid var(--line-soft);margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  background:rgba(77,163,255,.10);border:1px solid rgba(77,163,255,.28);
+  padding:6px 13px;border-radius:999px;margin-bottom:20px;
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+h1{font-size:clamp(26px,4.2vw,44px);line-height:1.15;font-weight:700;letter-spacing:-.022em;margin-bottom:12px}
+h1 .code{font-family:var(--mono);color:var(--accent);font-weight:600}
+.subtitle{font-size:clamp(16px,2vw,20px);color:var(--txt-dim);max-width:78ch;font-weight:400}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{
+  font-family:var(--mono);font-size:12.5px;color:var(--txt-dim);
+  background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;
+  display:inline-flex;gap:7px;align-items:center;
+}
+.chip b{color:var(--txt);font-weight:600}
+.chip.ok{color:var(--accent-2);border-color:rgba(95,214,168,.3);background:rgba(95,214,168,.07)}
+
+/* ============ SECTIONS ============ */
+section{margin-bottom:48px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:13px;margin-bottom:6px;flex-wrap:wrap}
+.sec-num{
+  font-family:var(--mono);font-size:11.5px;color:var(--accent);
+  background:rgba(77,163,255,.11);border:1px solid rgba(77,163,255,.3);
+  width:29px;height:29px;border-radius:9px;display:inline-flex;
+  align-items:center;justify-content:center;flex:0 0 auto;font-weight:600;
+}
+.sec-num.gold{color:var(--gold);background:rgba(255,212,121,.11);border-color:rgba(255,212,121,.32)}
+.sec-num.green{color:var(--accent-2);background:rgba(95,214,168,.11);border-color:rgba(95,214,168,.32)}
+h2{font-size:clamp(20px,2.6vw,27px);font-weight:650;letter-spacing:-.015em}
+.sec-lead{color:var(--txt-dim);max-width:88ch;margin:6px 0 22px}
+
+/* ============ REF BOX ============ */
+.refbox{
+  background:linear-gradient(180deg,rgba(255,212,121,.055),rgba(255,212,121,.012));
+  border:1px solid rgba(255,212,121,.26);border-radius:var(--radius);
+  padding:22px 24px;margin:18px 0;
+}
+.refbox .rb-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:12px;font-weight:600;
+}
+.refbox .rb-label::before{content:"◆";font-size:10px}
+.refbox p{color:var(--txt-dim);margin-bottom:12px}
+.refbox p:last-child{margin-bottom:0}
+.refbox strong{color:var(--txt)}
+
+/* ============ CARDS ============ */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-bottom:16px}
+.card.blue-l{border-left:3px solid var(--accent)}
+.card.green-l{border-left:3px solid var(--accent-2)}
+.card.warn-l{border-left:3px solid var(--warn)}
+.card.violet-l{border-left:3px solid var(--violet)}
+.card.gold-l{border-left:3px solid var(--gold)}
+.card h3{font-size:17px;font-weight:640;margin-bottom:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h3 .tag{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px;background:var(--panel-3);
+  border:1px solid var(--line);color:var(--txt-dim);font-weight:500;
+}
+.card h4{font-size:15px;font-weight:640;color:var(--txt);margin:18px 0 6px}
+.card p{margin-bottom:11px;color:var(--txt-dim);max-width:88ch}
+.card p:last-child{margin-bottom:0}
+.card strong{color:var(--txt);font-weight:600}
+.card em{color:var(--accent-2);font-style:normal;font-weight:600}
+
+/* ============ LISTS ============ */
+ul.clean{list-style:none;margin:10px 0 4px;padding:0}
+ul.clean li{position:relative;padding-left:21px;margin-bottom:8px;color:var(--txt-dim);max-width:88ch}
+ul.clean li::before{content:"";position:absolute;left:4px;top:10px;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.75}
+ul.clean.green li::before{background:var(--accent-2)}
+ul.clean.warn li::before{background:var(--warn)}
+ul.clean.violet li::before{background:var(--violet)}
+ul.clean.gold li::before{background:var(--gold)}
+ul.clean li strong{color:var(--txt)}
+
+/* ============ TABLES ============ */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:15px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:540px}
+thead th{
+  background:var(--panel-2);text-align:left;padding:12px 15px;font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--txt-faint);font-weight:650;white-space:nowrap;border-bottom:1px solid var(--line);
+}
+tbody td{padding:12px 15px;border-bottom:1px solid var(--line-soft);color:var(--txt-dim);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.018)}
+td strong{color:var(--txt)}
+td code,p code,li code,.card code{
+  font-family:var(--mono);font-size:.87em;color:var(--accent-2);
+  background:rgba(95,214,168,.09);padding:2px 6px;border-radius:5px;
+}
+th.mono,td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
+
+/* ============ PIPELINE ============ */
+.pipe{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;overflow-x:auto;margin:16px 0}
+.pipe-track{display:flex;align-items:stretch;min-width:800px}
+.pipe-node{
+  flex:1;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:14px 12px;min-width:0;
+}
+.pipe-node .pn-idx{
+  font-family:var(--mono);font-size:10.5px;color:var(--accent);
+  border:1px solid rgba(77,163,255,.3);background:rgba(77,163,255,.09);
+  border-radius:5px;padding:1px 6px;display:inline-block;margin-bottom:7px;
+}
+.pipe-node .pn-title{font-size:13px;font-weight:640;color:var(--txt);margin-bottom:3px;line-height:1.35}
+.pipe-node .pn-sub{font-size:11.5px;color:var(--txt-faint);line-height:1.5;font-family:var(--mono)}
+.pipe-arrow{display:flex;align-items:center;justify-content:center;color:var(--line);font-size:18px;padding:0 6px;flex:0 0 auto}
+.pipe-node.hi{border-color:rgba(255,180,84,.45);background:linear-gradient(180deg,rgba(255,180,84,.07),var(--panel))}
+.pipe-node.hi .pn-idx{color:var(--warn);border-color:rgba(255,180,84,.35);background:rgba(255,180,84,.1)}
+.pipe-node.hi .pn-title{color:var(--warn)}
+.loop-note{
+  margin-top:14px;padding:13px 16px;border-radius:10px;
+  background:rgba(183,140,255,.07);border:1px dashed rgba(183,140,255,.34);
+  color:var(--txt-dim);font-size:14px;display:flex;gap:11px;align-items:flex-start;
+}
+.loop-note b{color:var(--violet)}
+.loop-note .ic{color:var(--violet);font-size:15px;flex:0 0 auto;line-height:1.5}
+
+/* ============ CALLOUT ============ */
+.callout{border-radius:var(--radius);padding:19px 22px;margin:16px 0;border:1px solid rgba(77,163,255,.26);
+  background:linear-gradient(180deg,rgba(77,163,255,.075),rgba(77,163,255,.02))}
+.callout .co-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;font-weight:600}
+.callout p{color:var(--txt);font-size:15.5px;margin:0;max-width:90ch}
+.callout.green{border-color:rgba(95,214,168,.26);background:linear-gradient(180deg,rgba(95,214,168,.075),rgba(95,214,168,.02))}
+.callout.green .co-label{color:var(--accent-2)}
+.callout.warn{border-color:rgba(255,180,84,.26);background:linear-gradient(180deg,rgba(255,180,84,.075),rgba(255,180,84,.02))}
+.callout.warn .co-label{color:var(--warn)}
+.callout.violet{border-color:rgba(183,140,255,.26);background:linear-gradient(180deg,rgba(183,140,255,.075),rgba(183,140,255,.02))}
+.callout.violet .co-label{color:var(--violet)}
+
+/* ============ GRID ============ */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(305px,1fr));gap:15px;margin:15px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px;margin:15px 0}
+.mini{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:17px 18px}
+.mini .m-top{font-size:12.5px;color:var(--txt-faint);margin-bottom:8px;letter-spacing:.03em}
+.mini .m-val{font-size:24px;font-weight:680;font-family:var(--mono);letter-spacing:-.02em;line-height:1.15}
+.mini .m-val small{font-size:13px;font-weight:500;color:var(--txt-dim);font-family:inherit}
+.mini .m-note{font-size:12.5px;color:var(--txt-faint);margin-top:6px;line-height:1.55}
+.mini.b .m-val{color:var(--accent)}
+.mini.g .m-val{color:var(--accent-2)}
+.mini.w .m-val{color:var(--warn)}
+.mini.v .m-val{color:var(--violet)}
+.mini.gd .m-val{color:var(--gold)}
+
+/* ============ CODE ============ */
+pre{background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;padding:15px 17px;overflow-x:auto;margin:13px 0}
+pre code{font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#c9d5e3;display:block;white-space:pre}
+pre .c{color:var(--txt-faint);font-style:italic}
+pre .k{color:var(--violet)}
+pre .f{color:var(--accent)}
+pre .s{color:var(--accent-2)}
+pre .n{color:var(--warn)}
+
+/* ============ TIMELINE ============ */
+.tl{position:relative;padding-left:25px;margin:17px 0}
+.tl::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--accent),var(--violet))}
+.tl-item{position:relative;margin-bottom:19px}
+.tl-item::before{content:"";position:absolute;left:-22px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2.5px solid var(--accent)}
+.tl-item:last-child{margin-bottom:0}
+.tl-item .tl-t{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:3px}
+.tl-item .tl-h{font-size:15px;font-weight:630;color:var(--txt);margin-bottom:4px}
+.tl-item .tl-d{font-size:14px;color:var(--txt-dim)}
+.tl-item .tl-d b{color:var(--txt)}
+
+/* ============ TOC ============ */
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:21px 24px;margin-bottom:40px}
+.toc-title{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-faint);margin-bottom:13px;font-weight:600}
+.toc ol{list-style:none;counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:8px 24px}
+.toc li{counter-increment:t}
+.toc a{display:flex;gap:10px;color:var(--txt-dim);text-decoration:none;font-size:14.5px;padding:6px 9px;border-radius:8px;transition:.16s}
+.toc a::before{content:counter(t,decimal-leading-zero);font-family:var(--mono);font-size:11.5px;color:var(--accent);opacity:.65;flex:0 0 auto;padding-top:2px}
+.toc a:hover{background:rgba(77,163,255,.09);color:var(--txt)}
+.toc a .dotm{color:var(--gold);font-size:15px;line-height:1;flex:0 0 auto}
+
+hr.sep{border:none;border-top:1px solid var(--line-soft);margin:40px 0}
+
+footer{border-top:1px solid var(--line-soft);padding-top:24px;font-size:13.5px;color:var(--txt-faint)}
+footer p{margin-bottom:6px}
+
+@media (max-width:660px){
+  .wrap{padding:0 16px 60px}
+  .card{padding:19px 17px}
+  header.hero{padding:42px 0 28px}
+  .sec-head{gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><span class="dot"></span>Catalogue mở rộng · Mức độ Nâng cao · Nhóm G5</div>
+  <h1><span class="code">M50</span> — End-to-End Human-in-the-Loop Annotation Lab</h1>
+  <p class="subtitle">
+    Phân tích toàn bộ đề tài M50: bài toán, ý tưởng cốt lỗi, đầu ra, kiểm tra &amp; QC, kịch bản demo và tính ứng dụng.
+  </p>
+  <div class="meta-row">
+    <span class="chip">Mã đề <b>M50</b></span>
+    <span class="chip">Chủ đề gốc <b>Apps &amp; Platform</b></span>
+    <span class="chip">Dữ liệu <b>BDD100K + unlabeled</b></span>
+    <span class="chip">Mức độ <b>Nâng cao</b></span>
+  </div>
+</header>
+
+<!-- ============ MỤC LỤC ============ -->
+<nav class="toc">
+  <div class="toc-title">Mục lục</div>
+  <ol>
+    <li><a href="#s1">Vị trí trong danh sách đề tài</a></li>
+    <li><a href="#s2">M50 là bài toán về cái gì</a></li>
+    <li><a href="#s3">Giải quyết vấn đề gì</a></li>
+    <li><a href="#s4">Ý tưởng cốt lỗi</a></li>
+    <li><a href="#s5">Đầu ra cuối cùng</a></li>
+    <li><a href="#s6">Kiểm tra &amp; QC</a></li>
+    <li><a href="#s7">Kịch bản demo</a></li>
+    <li><a href="#s8">Tính ứng dụng</a></li>
+    <li><a href="#s9">Rủi ro &amp; bẫy cần tránh</a></li>
+    <li><a href="#s10">Tham khảo: Day19</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Vị trí trong danh sách đề tài</h2></div>
+  <p class="sec-lead">
+    M50 là đề tài cuối cùng (dòng 38) trong khối <strong>Catalogue mở rộng</strong> gồm 35 đề tài M01–M50.
+    Điểm đáng chú ý: M50 không phải đề tài nhỏ lẻ, mà là đề tài <strong>đóng (capstone)</strong> —
+    nó hấp thụ kết quả của khoảng 30 đề tài khác trong danh mục.
+  </p>
+
+  <div class="callout violet">
+    <div class="co-label">Đặc tính quan trọng nhất</div>
+    <p>
+      M50 là <strong>đề tài tích hợp</strong>. Mỗi đề tài khác trong danh mục đều là một "mảnh ghép" được M50 lắp vào
+      đúng chỗ của nó trong một pipeline duy nhất. Ai làm M50 mà không dùng lại các module đã có sẵn thì đang tự viết lại từ đầu.
+    </p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:38%">Đề tài nguồn</th><th>Phần được M50 tái sử dụng</th></tr></thead>
+      <tbody>
+        <tr><td><strong>M06</strong> Scene Diversity Sampler · <strong>N3-07D</strong> loại ảnh trùng</td><td>Bước <strong>chọn mẫu</strong> (loại ảnh không đại diện / trùng lặp)</td></tr>
+        <tr><td><strong>N3-07A</strong> chọn ảnh khó theo độ bất định · <strong>M05</strong> hard-image</td><td>Bước <strong>chọn hard cases</strong> — xem mục 04</td></tr>
+        <tr><td><strong>M24</strong> YOLO Pre-Annotation · <strong>M25</strong> RT-DETR</td><td>Bước <strong>pre-label</strong></td></tr>
+        <tr><td><strong>M18</strong> CVAT Task Generator · <strong>M23</strong> Bulk Validator</td><td>Bước <strong>đẩy lên CVAT</strong> (chia job, kiểm tra trước khi import)</td></tr>
+        <tr><td><strong>M13</strong> Reviewer Prioritization · <strong>M29</strong> Confidence Review · <strong>M17</strong> Hidden Gold</td><td>Bước <strong>review</strong> &amp; đo chất lượng</td></tr>
+        <tr><td><strong>M32</strong> fine-tune · <strong>M35</strong> hard-example · <strong>M36</strong> pseudo-label</td><td>Bước <strong>retrain</strong></td></tr>
+        <tr><td><strong>N1-03D</strong> versioning bằng DVC/Git LFS · <strong>M47</strong> Dataset Card</td><td>Bước <strong>versioning &amp; report</strong></td></tr>
+        <tr><td><strong>M49</strong> Human vs AI Benchmark Portal · <strong>M48</strong> Cost Estimator · <strong>N2-05C</strong> báo cáo tự động</td><td><strong>Đo lường &amp; báo cáo</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>M50 là bài toán về cái gì</h2></div>
+
+  <div class="card blue-l">
+    <h3>Bài toán trong một câu</h3>
+    <p><strong>Làm sao gán nhãn dữ liệu ảnh xe tự lái một cách tự động hóa, và mỗi vòng lặp phải tốt hơn vòng trước.</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>Diễn giải cụ thể</h3>
+    <p>
+      Bạn có một đội người gán nhãn ảnh camera trên xe — đánh dấu "ở đây có một chiếc xe", "đây có người đi bộ".
+      Gán bằng tay thì <strong>chậm, tốn tiền, và hay bị sai</strong>, đặc biệt với ảnh khó: xe nhỏ xa, trời tối, mưa, vật thể bị che.
+    </p>
+    <p>M50 dựng một <strong>phòng thí nghiệm</strong> mà trong đó:</p>
+    <ul class="clean">
+      <li><strong>Máy đi trước, người đi sau.</strong> Mô hình AI đoán sơ bộ (pre-label) trước, người chỉ cần <em>sửa</em> chứ không phải <em>vẽ từ đầu</em>.</li>
+      <li><strong>Người chỉ phải xem những cái khó.</strong> Hệ thống chấm điểm mỗi ảnh theo độ bất định và mức độ khó, đẩy ảnh đáng ngờ lên đầu hàng đợi review.</li>
+      <li><strong>Mỗi vòng lặp lại là tốt hơn vòng trước.</strong> Nhãn người vừa gán xong được dùng để huấn luyện lại model → pre-label tốt hơn → người phải sửa ít hơn → lại gán được nhiều dữ liệu hơn trong cùng thời gian.</li>
+      <li><strong>Cái lặp lại là "học", không phải "làm lại".</strong> Toàn tinh thần của M50: <em>người không làm lại việc máy làm được</em>.</li>
+    </ul>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Góc nhìn khác — Active Learning + Human-in-the-Loop</div>
+    <p>
+      M50 là một hệ thống tự động hoá vòng lặp <strong>gán nhãn ↔ huấn luyện ↔ gán nhãn</strong> cho dữ liệu ảnh tự lái.
+      Ba cơ chế kinh điển được đóng gói: <strong>uncertainty sampling</strong> (chọn mẫu model không chắc),
+      <strong>human-in-the-loop</strong> (người sửa & duyệt), và <strong>retraining loop</strong> (cải thiện qua mỗi vòng).
+    </p>
+  </div>
+
+  <div class="card green-l">
+    <h3>Phân biệt với M49 — "đo" và "chạy"</h3>
+    <p>
+      <strong>M49</strong> (Human vs AI Annotation Benchmark Portal) là <em>ảnh chụp</em>: so sánh 3 phương pháp gán trên cùng một benchmark để <strong>chọn</strong>.
+      <strong>M50</strong> là <em>phim</em>: dựng cả vòng lặp để <strong>cải thiện liên tục</strong>.
+      M49 trả lời "phương pháp nào tốt nhất lúc này"; M50 trả lời "làm sao tốt hơn nữa vào tuần sau".
+    </p>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Nó giải quyết vấn đề gì</h2></div>
+  <p class="sec-lead">Vấn đề gốc: gán nhãn ảnh tự lái bằng tay là nghẽn cổ chai (bottleneck) của mọi dự án AI lái xe.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:26%">Vấn đề</th><th>Biểu hiện cụ thể</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Chi phí tuyến tính, hiệu quả lõm</strong></td><td>Gán 1.000 frame tốn X người-giờ thì gán 100.000 frame tốn 100X. Càng scale càng không bền.</td></tr>
+        <tr><td><strong>Người không đánh dấu đồng đều</strong></td><td>Cùng quy tắc "xe bị che 60%" nhưng mỗi người hiểu một kiểu → chất lượng lung lay, không đo được.</td></tr>
+        <tr><td><strong>Lãng phí sức lực cho ảnh dễ</strong></td><td>80% ảnh là ảnh dễ, model đoán đúng 99% → người vẫn ngồi vẽ lại từ đầu.</td></tr>
+        <tr><td><strong>Không tích luỹ tri thức</strong></td><td>Mỗi vòng gán xong, kinh nghiệm đó rơi vào hư không — vòng sau lại bắt đầu từ zero với model cũ.</td></tr>
+        <tr><td><strong>Mất truy vết</strong></td><td>Không biết lô dữ liệu nào dùng phiên bản nhãn nào → không reproduce được, không audit được.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card blue-l">
+    <h3>Cách M50 giải quyết — 5 cơ chế</h3>
+    <ul class="clean">
+      <li><strong>Chọn mẫu thông minh</strong> — uncertainty sampling, loại ảnh trùng/near-duplicate, thay vì gán ngẫu nhiên.</li>
+      <li><strong>Pre-label bằng AI</strong> — detector (YOLO/RT-DETR) đoán trước, người chỉ sửa → giảm thời gian gán mạnh.</li>
+      <li><strong>QC có chuẩn vàng (gold set)</strong> — trộn 5% dữ liệu chuẩn vào batch, đo tỷ lệ lỗi, có ngưỡng cảnh báo → chống "lỗi lọt qua khi tốc độ tăng".</li>
+      <li><strong>Vòng lặp retrain</strong> — nhãn mới → retrain → model tốt hơn → vòng sau nhẹ hơn. Đây là <em>data flywheel</em>.</li>
+      <li><strong>Versioning &amp; reproducibility</strong> — mỗi lô gắn version, có diff, có báo cáo → audit được.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Ý tưởng cốt lỗi</h2></div>
+
+  <div class="callout">
+    <div class="co-label">Cốt lỗi</div>
+    <p><strong>Mỗi vòng lặp của con người phải làm cho vòng lặp tiếp theo rẻ hơn và chính xác hơn.</strong></p>
+  </div>
+
+  <div class="card">
+    <h3>Cụ thể, cốt lỗi là <em>sự tích luỹ</em></h3>
+    <p>Nhãn của vòng N không chỉ là <em>dữ liệu</em>, nó là <em>vốn</em> để model vòng N+1 tốt hơn. Ba hệ quả trực tiếp:</p>
+    <ul class="clean green">
+      <li><strong>Chi phí biên (marginal cost) giảm dần</strong> theo số vòng: vòng 1 tốn nhiều thời gian sửa, vòng 3 người gán gần như chỉ bấm duyệt.</li>
+      <li><strong>Chất lượng tăng đơn điệu (monotonic)</strong>: mỗi vòng model không bao giờ tệ hơn vòng trước — nếu retrain đúng cách và giữ được tập đánh giá cố định.</li>
+      <li><strong>Tự tạo dữ liệu hard-case</strong>: model sai ở đâu → vòng sau tập trung gán đúng chỗ đó → giảm tỷ lệ lỗi hệ thống.</li>
+    </ul>
+  </div>
+
+  <h3 style="margin:32px 0 4px;font-size:19px;font-weight:640">Vòng lặp tổng thể của M50</h3>
+  <p class="sec-lead" style="margin-bottom:6px">Đọc theo chiều ngang: mỗi node là một chặng, mũi tên là dữ liệu chảy qua. Node được tô vàng là bước then chốt sinh ra vòng lặp.</p>
+
+  <div class="pipe">
+    <div class="pipe-track">
+      <div class="pipe-node"><div class="pn-idx">01</div><div class="pn-title">Sample</div><div class="pn-sub">chon_mau.py<br>→ picked.txt</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">02</div><div class="pn-title">Pre-label</div><div class="pn-sub">YOLO / RT-DETR<br>→ labels YOLO</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">03</div><div class="pn-title">CVAT</div><div class="pn-sub">10 job × 100 frame<br>→ export nhãn</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">04</div><div class="pn-title">Review + QC</div><div class="pn-sub">qc.py + so_gold.py<br>→ Release/Rework/Hold</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">05</div><div class="pn-title">Retrain</div><div class="pn-sub">model v0 → v1</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node hi"><div class="pn-idx">06</div><div class="pn-title">Chọn hard cases</div><div class="pn-sub">model v1 biết mình<br>sai ở đâu</div></div>
+      <div class="pipe-arrow">↺</div>
+    </div>
+    <div class="loop-note">
+      <span class="ic">↺</span>
+      <span><b>Vòng lặp khép kín:</b> output của bước 06 (danh sách ảnh khó) quay lại làm input của bước 01 cho vòng tiếp theo. Mỗi vòng model "đòi" người ở một chỗ <b>mới</b> — vì thế vòng lặp không bao giờ tự lặp lại.</span>
+    </div>
+  </div>
+
+  <div class="card warn-l">
+    <h3>Bước then chốt: Chọn hard cases <span class="tag">Node 06</span></h3>
+    <p>
+      Đây là bước <strong>biến "chỗ model sai" thành dữ liệu huấn luyện giá trị nhất</strong>, và là bước phân biệt M50 với một
+      pipeline thông thường. Không có nó, M50 chỉ là "YOLO + CVAT + fine-tune" — một demo đẹp nhưng <em>tuyến tính</em>,
+      không có cơ chế "model tự chỉ ra điểm yếu".
+    </p>
+  </div>
+
+  <h4 style="margin:26px 0 4px;font-size:16px;font-weight:640;color:var(--txt)">Hard case là gì — định nghĩa đúng</h4>
+  <p class="sec-lead" style="margin-bottom:14px;font-size:14.5px">Hard case KHÔNG phải "ảnh khó với người", mà là <strong>"ảnh khó với MÁY"</strong>.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:26%"></th><th>Ảnh khó với người</th><th>Hard case (M50)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Định nghĩa</strong></td><td>Người nhìn lâu, vẽ lâu, hay sai</td><td><strong>Model đoán sai</strong> hoặc <strong>model không chắc</strong></td></tr>
+        <tr><td><strong>Ai gặp</strong></td><td>Người annotate</td><td>Máy</td></tr>
+        <tr><td><strong>Dùng để làm gì</strong></td><td>Báo giá chi phí</td><td><strong>Chọn ra để gán → sửa lỗi model → train lại</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card violet-l">
+    <h3>Ba tín hiệu xếp hạng hard case <span class="tag">Nên kết hợp cả ba</span></h3>
+    <p>Mỗi tín hiệu bắt được một loại lỗi khác nhau — dùng đơn lẻ thì sẽ bỏ sót lớp lỗi khác.</p>
+
+    <h4 style="margin:18px 0 6px;font-size:15px;font-weight:640;color:var(--txt)">(a) Uncertainty — model không chắc <span class="tag">Tín hiệu chính</span></h4>
+    <p>Chạy detector lên ảnh chưa gán, lấy điểm confidence: <strong>entropy cao</strong> → model đang phân vân giữa nhiều class, đây là chỗ class quyết định sai sẽ xảy ra. <strong>Confidence thấp</strong> → model không chắc vật thể có tồn tại không.</p>
+
+    <h4 style="margin:18px 0 6px;font-size:15px;font-weight:640;color:var(--txt)">(b) Disagreement — hai model không thống nhất <span class="tag">Tín hiệu mạnh nhất</span></h4>
+    <p>Chạy <strong>hai model khác nhau</strong> (YOLO vs RT-DETR, hoặc model hiện tại vs model version trước) trên cùng ảnh. Chỗ hai model cho kết quả khác nhau → ca mơ hồ thực sự. Tín hiệu này mạnh hơn uncertainty vì model có thể <em>tự tin nhưng sai</em> (overconfident), và chỉ khi đối chiếu với model khác mới phát hiện ra.</p>
+
+    <h4 style="margin:18px 0 6px;font-size:15px;font-weight:640;color:var(--txt)">(c) Loss / gradient — model "không học được" <span class="tag">Nâng cao</span></h4>
+    <p>Dùng <strong>gradient embedding</strong> (GradNorm / GCN) để đo "mẫu này có gradient lớn không" → mẫu model học chậm nhất. Chính xác hơn nhưng tốn nhiều compute hơn.</p>
+  </div>
+
+  <div class="card warn-l">
+    <h3>Lọc rác — điều kiện để bước này không hỏng</h3>
+    <p>Trước khi coi là hard case, cần loại bỏ:</p>
+    <ul class="clean warn">
+      <li><strong>Ảnh trùng / near-duplicate</strong> — frame liên tiếp trong video (N3-07D): 100 frame gần giống chỉ là <em>1</em> hard case, không phải 100.</li>
+      <li><strong>Ảnh rỗng / không có vật thể</strong> — model không chắc vì không có gì, gán cũng vô nghĩa.</li>
+      <li><strong>Ảnh đã gán rồi</strong> — tránh gán lại.</li>
+    </ul>
+    <p style="margin-top:12px">Quy tắc lọc cụ thể: <strong>các frame cách nhau ≥ 3 giây</strong> để tránh trùng lặp.</p>
+  </div>
+
+  <div class="card blue-l">
+    <h3>Công thức xếp hạng tổng hợp</h3>
+    <pre><code><span class="c"># Xếp hạng hard case: 3 tín hiệu, + ưu tiên class hiếm</span>
+<span class="k">score</span> = w1 * uncertainty + w2 * disagreement + w3 * class_freq_inverse
+
+<span class="c"># (a) Uncertainty — model không chắc</span>
+conf      = max(box.confidence <span class="k">for</span> box <span class="k">in</span> model.predict(img)[0].boxes)
+uncertainty = 1.0 - conf
+
+<span class="c"># (b) Disagreement — hai model không thống nhất</span>
+boxes_a  = model_a.predict(img)[0].boxes
+boxes_b  = model_b.predict(img)[0].boxes
+disagreement = 1 - mean_iou_after_matching(boxes_a, boxes_b)
+
+<span class="c"># Lọc rác TRƯỚC khi rank</span>
+<span class="c">#  · near-duplicate: frame cách nhau &lt; 3s</span>
+<span class="c">#  · ảnh rỗng (không vật thể)</span>
+<span class="c">#  · ảnh đã gán ở vòng trước</span>
+
+<span class="c"># Rank + Stratify theo class → top-K (K = 1.000–2.000)</span>
+picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c"># → picked.txt</span></code></pre>
+    <p>Thành phần <code>class_freq_inverse</code> đảm bảo các <strong>class hiếm</strong> (xe đạp, người đi bộ ở xa) không bị bỏ sót chỉ vì chúng xuất hiện ít — một ca hard nhưng ít mẫu thì nguy hiểm hơn ca phổ biến.</p>
+  </div>
+
+  <div class="card green-l">
+    <h3>Đo hiệu quả bước này — chỉ số bắt buộc phải có</h3>
+    <p>Không có đo lường, bước chọn hard cases chỉ là một script mà không ai tin.</p>
+    <div class="tbl-wrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th style="width:32%">Chỉ số</th><th>Cách đo</th><th style="width:26%">Kỳ vọng</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Hard-case yield</strong> <span style="font-family:var(--mono);font-size:12px">(N3-07A)</span></td><td>Tỷ lệ ca khó thật sự nằm trong top-K, so với chọn ngẫu nhiên</td><td><strong>Phải &gt; random rõ rệt</strong> (ví dụ 3–5×)</td></tr>
+          <tr><td><strong>Mẫu khó có thật</strong></td><td>% ảnh trong batch vòng sau mà annotator phải sửa nhiều (≥3 box sửa / đổi class)</td><td>Cao hẳn batch vòng 1</td></tr>
+          <tr><td><strong>Hard-set recall / mAP gain</strong> <span style="font-family:var(--mono);font-size:12px">(M35)</span></td><td>mAP50-95 trên <strong>hard subset</strong> trước vs sau khi retrain</td><td>Tăng rõ rệt</td></tr>
+          <tr><td><strong>Hiệu quả chi phí</strong></td><td>Số lỗi model được sửa / giờ-người bỏ ra</td><td>Tăng so với gán ngẫu nhiên</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Phép so sánh then chốt — bắt buộc trong báo cáo</div>
+    <p>
+      Cùng một budget K = 1.000 frame · <strong>Phương án A</strong>: chọn ngẫu nhiên → gán → retrain ·
+      <strong>Phương án B</strong>: chọn theo uncertainty/disagreement → gán → retrain.
+      → So sánh mAP sau cùng số lượng nhãn.
+      <br><br>Nếu phương án B không thắng A thì bước chọn hard cases <strong>chưa chứng minh được giá trị</strong>, và tuyên bố "quality gain" của M50 là không có cơ sở.
+    </p>
+  </div>
+
+  <div class="card violet-l">
+    <h3>Vì sao bước này là "linh hồn" của M50</h3>
+    <ul class="clean violet">
+      <li>Model sai ở đâu → bước này chỉ ra → người sửa đúng chỗ đó → nhãn đúng chỗ đó vào tập train.</li>
+      <li>Model v1 học được → sai ít hơn ở chỗ đó → vòng sau model v1 sai ở <strong>chỗ khác</strong> (chỗ mới, chưa từng thấy).</li>
+      <li>→ Cứ mỗi vòng, model "đòi" người ở một chỗ mới → <strong>vòng lặp không bao giờ tự lặp lại</strong>.</li>
+    </ul>
+    <p style="margin-top:12px">Đồng thời, đây là <strong>cầu nối giữa Active Learning (giảm số frame phải gán) và Model Training (tăng chất lượng)</strong> — chính là chỗ hai khối "Giảm thao tác tay" và "Tạo và tìm dữ liệu" cùng đổ vào.</p>
+  </div>
+
+  <div class="card">
+    <h3>Gợi ý triển khai cụ thể</h3>
+    <p><strong>Đầu vào:</strong> kho ảnh chưa gán (BDD100K unlabeled) + model hiện tại (v0/v1)</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th style="width:8%">#</th><th style="width:46%">Bước</th><th>Chi tiết</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">1</td><td>Load model v<sub>k</sub></td><td>Checkpoint từ vòng trước</td></tr>
+          <tr><td class="mono">2</td><td>Inference toàn bộ kho unlabeled</td><td>Chạy 1 lần, <strong>cache kết quả</strong> → <code>scores.csv</code> (image_id, class, conf, box)</td></tr>
+          <tr><td class="mono">3</td><td>Tính uncertainty</td><td>1 − max_conf, hoặc entropy</td></tr>
+          <tr><td class="mono">4</td><td>(Tùy chọn) Model thứ 2</td><td>Tính disagreement</td></tr>
+          <tr><td class="mono">5</td><td>Lọc</td><td>near-duplicate (≥3s), ảnh rỗng, ảnh đã gán</td></tr>
+          <tr><td class="mono">6</td><td>Rank + Stratify</td><td>Theo class → top-K (1.000–2.000)</td></tr>
+          <tr><td class="mono">7</td><td>Xuất &amp; đẩy CVAT</td><td><code>picked.txt</code> → chia job</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px"><strong>Đầu ra bắt buộc:</strong></p>
+    <ul class="clean">
+      <li><code>scores.csv</code> — điểm của từng ảnh (cho QC &amp; reproducibility)</li>
+      <li><code>picked.txt</code> — danh sách ảnh được chọn <strong>kèm lý do</strong> (điểm uncertainty, disagreement, class) → để người xem hiểu <em>tại sao</em> ảnh này được chọn, không phải "một con số vô danh"</li>
+      <li>Bảng so sánh <strong>hard-case yield</strong>: phương pháp của bạn vs random</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Đầu ra cuối cùng</h2></div>
+  <p class="sec-lead">Theo sheet: <code>Demo end-to-end + dataset versioned + model before/after + report</code>. Bốn món đồ — tất cả đều phải <strong>nhìn thấy được</strong> và <strong>chạy lại được</strong>.</p>
+
+  <div class="grid3">
+    <div class="mini b"><div class="m-top">01 · Demo end-to-end</div><div class="m-val">Bắt buộc</div><div class="m-note">Video/slideshow quay màn hình chạy trọn 2–3 vòng pipeline, có bằng chứng chạy thật: log, timestamp, con số.</div></div>
+    <div class="mini g"><div class="m-top">02 · Dataset versioned</div><div class="m-val">Truy vết</div><div class="m-note">Mỗi lô nhãn đóng gói thành phiên bản cụ thể (DVC / Git LFS / tag) + manifest + khả năng diff.</div></div>
+    <div class="mini w"><div class="m-top">03 · Model before/after</div><div class="m-val">2–3 ckpt</div><div class="m-note">model v0 / v1 (+v2) kèm bảng so sánh trên tập eval cố định: mAP50, mAP50-95, precision, recall, mAP hard subset.</div></div>
+    <div class="mini v"><div class="m-top">04 · Report</div><div class="m-val">3 câu hỏi</div><div class="m-note">Quality gain · Annotation time saved · Reproducibility.</div></div>
+  </div>
+
+  <div class="card blue-l">
+    <h3>1 · Demo end-to-end</h3>
+    <p>Chuỗi phải thấy được đầy đủ, từ kho ảnh chưa gán đến vòng lặp thứ hai:</p>
+    <pre><code>Kho ảnh chưa gán (unlabeled BDD100K)
+   ↓ chon_mau.py  (uncertainty + dedup)        → picked.txt
+   ↓ pre-label (YOLO / RT-DETR)                → labels YOLO
+   ↓ đẩy lên CVAT (10 job × 100 frame)         → job G01..G10
+   ↓ người sửa nhãn trên CVAT                  → export nhãn
+   ↓ qc.py + so_gold.py (đối chiếu 5% gold)     → Release / Rework / Hold
+   ↓ retrain                                    → model v1
+   ↓ vòng sau chọn hard cases từ model v1       → vòng mới ↺</code></pre>
+  </div>
+
+  <div class="card green-l">
+    <h3>2 · Dataset versioned</h3>
+    <p>Mỗi lô nhãn được đóng gói thành <strong>một phiên bản cụ thể</strong> với manifest: lô nào · model version nào sinh ra pre-label · ai gán · ai duyệt · QC pass hay fail. Kèm khả năng <strong>diff</strong> giữa hai phiên bản (thêm / sửa / xoá bao nhiêu box).</p>
+  </div>
+
+  <div class="card warn-l">
+    <h3>3 · Model before/after</h3>
+    <p>Hai checkpoint (v0 trước, v1 sau vòng 1, có thể v2 sau vòng 2), kèm <strong>bảng so sánh trên tập eval cố định</strong>: mAP50, mAP50-95, precision, recall, và <strong>mAP trên hard subset</strong> — đây là chỉ số chứng minh "chọn hard case có hiệu quả".</p>
+  </div>
+
+  <div class="card violet-l">
+    <h3>4 · Report</h3>
+    <p>Báo cáo tổng hợp trả lời 3 câu hỏi của đề bài:</p>
+    <ul class="clean violet">
+      <li><strong>Quality gain</strong> — chất lượng tăng bao nhiêu (mAP delta, tỷ lệ lỗi trước/sau)?</li>
+      <li><strong>Annotation time saved</strong> — tiết kiệm bao nhiêu giờ-người (giây/frame × số frame × số vòng)?</li>
+      <li><strong>Reproducibility</strong> — chạy lại có ra cùng kết quả không (seed, version, script một lệnh)?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Kiểm tra (QC)</h2></div>
+  <p class="sec-lead">QC với cơ chế <strong>gold set</strong> chống gian lận ngầm — điểm mấu chốt để chất lượng không trôi.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:26%">Lớp kiểm tra</th><th>Cách làm</th><th style="width:22%">Ngưỡng tham khảo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Rule-based QC</strong></td><td>Box ngoài ảnh, box quá nhỏ, box trùng class, thiếu thuộc tính bắt buộc, polygon tự cắt</td><td>0 lỗi block</td></tr>
+        <tr><td><strong>Gold / honeypot</strong></td><td>Trộn <strong>5% ảnh có GT</strong> vào mỗi batch, người gán không biết</td><td>Tỷ lệ lỗi ≤ <strong>2%</strong></td></tr>
+        <tr><td><strong>Model-assisted QC</strong></td><td>So nhãn người với dự đoán model: model thấy vật thể người bỏ sót → đẩy lên đầu review</td><td>Recall lỗi sót cao</td></tr>
+        <tr><td><strong>Đồng thuận (agreement)</strong></td><td>Ghép cặp box giữa 2 người theo Hungarian/IoU, đo đồng thuận theo từng class</td><td>Theo dõi xu hướng</td></tr>
+        <tr><td><strong>Quyết định lô</strong></td><td>Từ số liệu QC: <strong>Release</strong> (duyệt) / <strong>Rework</strong> (làm lại) / <strong>Hold</strong> (treo)</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card blue-l">
+    <h3>Bốn chỉ số vận hành &amp; ngưỡng cảnh báo</h3>
+    <div class="tbl-wrap" style="margin-top:8px">
+      <table>
+        <thead><tr><th style="width:34%">Chỉ số</th><th style="width:36%">Ngưỡng cảnh báo</th><th>Người xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>Tiến độ</td><td>Trễ &gt; 10%</td><td>Trưởng nhóm</td></tr>
+          <tr><td>Tỷ lệ lỗi</td><td>&gt; 5%</td><td>Bộ phận QC</td></tr>
+          <tr><td>Tốc độ (giây/frame)</td><td>Lệch ±30% so với định mức</td><td>Quản lý</td></tr>
+          <tr><td>Chi phí / frame đạt</td><td>Vượt ngân sách 10%</td><td>Quản lý dự án</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Kịch bản demo</h2></div>
+  <p class="sec-lead">Câu chuyện kể chuẩn, 10 phút — mục tiêu làm ban giám khảo tin vào con số.</p>
+
+  <div class="tl">
+    <div class="tl-item"><div class="tl-t">00:00 → 01:00</div><div class="tl-h">Bối cảnh &amp; baseline</div><div class="tl-d">Chạy chay CVAT gán tay trên 100 frame: mất bao lâu, tỷ lệ lỗi bao nhiêu. Đây là <b>"số 0"</b> mà mọi claim sau đó phải vượt.</div></div>
+    <div class="tl-item"><div class="tl-t">01:00 → 02:30</div><div class="tl-h">Vòng 1: sample → pre-label → CVAT</div><div class="tl-d">Chạy <code>chon_mau.py</code> trên kho unlabeled → <code>picked.txt</code>. Chạy YOLO pre-label → đẩy lên CVAT thành 10 job × 100 frame. <b>Quay màn hình thao tác sửa 1 box</b> để thấy pre-label tiết kiệm thời gian thực tế.</div></div>
+    <div class="tl-item"><div class="tl-t">02:30 → 04:00</div><div class="tl-h">Review + QC</div><div class="tl-d">Chạy <code>qc.py</code>, <code>so_gold.py</code> → báo cáo lỗi → quyết định <b>Release / Rework / Hold</b>.</div></div>
+    <div class="tl-item"><div class="tl-t">04:00 → 05:30</div><div class="tl-h">Retrain &amp; đo before/after</div><div class="tl-d">Fine-tune YOLO trên nhãn vừa có → đánh giá trên tập eval cố định → <b>bảng so sánh mAP trước/sau</b>. Đây là khoảnh khắc "aha" của demo.</div></div>
+    <div class="tl-item"><div class="tl-t">05:30 → 07:00</div><div class="tl-h">Vòng 2: hard cases</div><div class="tl-d">Chạy lại <code>chon_mau.py</code> <b>với model v1</b> → lần này nó chọn ra ảnh khác, đúng chỗ model v0 sai. Chạy thêm 1 vòng → mAP tăng tiếp. <b>Đây là phần chứng minh cơ chế tích luỹ.</b></div></div>
+    <div class="tl-item"><div class="tl-t">07:00 → 08:30</div><div class="tl-h">Versioning &amp; reproducibility</div><div class="tl-d">Chỉ ra manifest của dataset version, <code>git diff</code> giữa v1 và v2, chạy lại script từ đầu → ra cùng kết quả.</div></div>
+    <div class="tl-item"><div class="tl-t">08:30 → 10:00</div><div class="tl-h">Báo cáo &amp; 3 chỉ số</div><div class="tl-d">Đóng bằng bảng: quality gain, annotation time saved, reproducibility. Kết luận bằng <b>biểu đồ đường "quality &amp; cost theo vòng"</b> — đường chất lượng đi lên, đường giờ/frame đi xuống.</div></div>
+  </div>
+
+  <div class="card green-l">
+    <h3>Nguyên tắc "một thư mục, một lệnh"</h3>
+    <p>Để tái lập được, demo nên được đóng gói thành script tổng <code>chay_tuan.sh</code> (hoặc <code>make demo</code>) chạy tuần tự:</p>
+    <pre><code>scores.csv → chon_mau.py → picked.txt → pre-label → CVAT → export labels/
+         → qc.py → so_gold.py → report → retrain → vòng mới
+<span class="c"># sinh ra: jobs.csv · daily.csv · Bảng tuần 4 chỉ số</span></code></pre>
+    <p>Đây chính là tiêu chí <strong>reproducibility</strong> trong sheet — không phải điểm cộng, mà là điều kiện để demo không "rơi" trước ban giám khảo.</p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Tính ứng dụng</h2></div>
+
+  <h3 style="margin:10px 0 14px;font-size:18px;font-weight:640">Ứng dụng trực tiếp</h3>
+  <p class="sec-lead" style="margin-bottom:16px">Đây là giá trị thực, không phải bài tập học thuật.</p>
+
+  <div class="grid2">
+    <div class="card blue-l"><h3>Giảm chi phí gán nhãn theo quy mô <span class="tag">Lợi ích lớn nhất</span></h3><p>Với dữ liệu tự lái, quy mô đi vào hàng trăm nghìn–hàng triệu frame. Mỗi điểm giảm trong "giây/frame gán" nhân lên quy mô dataset là tiền thật. Số liệu tham chiếu: <strong>2.000 frame/2 tuần (chạy tay) → +1.200 frame/1 tuần (chạy chuỗi tự động)</strong>; giờ kiểm tra bằng mắt giảm từ <strong>~33 giờ xuống ~6–7 giờ</strong> (chỉ xem lại ~20% mẫu nghi ngờ).</p></div>
+    <div class="card green-l"><h3>Chất lượng nhãn tốt hơn, có đo được</h3><p>Nhờ gold set + đồng thuận, chất lượng không còn là cảm tính. Quan trọng hơn: model được huấn luyện trên nhãn <strong>đã QC</strong> → độ chính xác mô hình xe tự lái tăng theo.</p></div>
+    <div class="card warn-l"><h3>Rút ngắn vòng lặp R&amp;D</h3><p>Một vòng "gán → đánh giá → cải thiện" truyền thống mất hàng tuần. Với M50, thời gian chờ dữ liệu được nén thành <strong>một lệnh chạy</strong>. Đây là tác động lớn nhất tới tốc độ đổi sản phẩm.</p></div>
+    <div class="card violet-l"><h3>Đội ngũ giảm rủi ro "đồng đều hay không"</h3><p>Khi có cơ chế đồng thuận + calibration + guideline log, việc gán mở rộng thêm người <strong>không làm suy giảm chất lượng</strong>.</p></div>
+    <div class="card blue-l"><h3>Truy vết &amp; tuân thủ (audit)</h3><p>Phiên bản hóa bộ nhãn → trả lời được "lô này dùng nhãn version nào, do ai duyệt, đạt QC không". Đây là yêu cầu bắt buộc trong nghiệp thu dữ liệu AI (EU AI Act, ISO 42001, v.v.).</p></div>
+    <div class="card green-l"><h3>Mở rộng được — cùng một khung, nhiều miền</h3><p>Khung pipeline của M50 (sample → pre-label → review → retrain) <strong>không phụ thuộc BDD100K</strong>. Chuyển sang segmentation (SAM2), pose, 3D cuboid, face landmark chỉ là thay bộ pre-label và bộ converter. Đó là lý do M50 nằm trong chủ đề <strong>Apps &amp; Platform</strong> — nó là <em>nền tảng</em>, và các đề tài M24/M25/M26/M27/M32/M35/M36 đều là "plug-in" vào nó.</p></div>
+  </div>
+
+  <h3 style="margin:30px 0 14px;font-size:18px;font-weight:640">Ứng dụng cho học viên</h3>
+  <ul class="clean">
+    <li>Học được tư duy <strong>active learning</strong> thực chiến thay vì lý thuyết.</li>
+    <li>Hiểu <strong>vòng đời dữ liệu</strong> thực tế: dữ liệu không tới từ đâu cả, nó được <em>sản xuất</em> qua vòng lặp.</li>
+    <li>Có <strong>portfolio</strong> thật (dataset versioned + model weights + report) thay vì bài tập "train và nộp notebook".</li>
+    <li>Kỹ năng tích hợp CVAT API, DVC, detector, QC script — đúng bộ kỹ năng của kỹ sư dữ liệu annotation.</li>
+  </ul>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Rủi ro &amp; bẫy cần tránh</h2></div>
+  <p class="sec-lead">Để đề tài không "đẹp nhưng rỗng" — những lỗi này rất dễ mắc và rất dễ bị ban giám khảo hỏi.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:26%">Bẫy</th><th>Vì sao là bẫy</th><th style="width:34%">Cách tránh</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Demo rỗng</strong></td><td>Pipeline chạy được nhưng lấy mẫu ngẫu nhiên và gán toàn bộ → vẫn "end-to-end" nhưng không có giá trị.</td><td>Chứng minh <strong>uncertainty sampling thắng random</strong>: tỷ lệ ca khó trong top-K vs chọn ngẫu nhiên (N3-07A).</td></tr>
+        <tr><td><strong>Quality gain không thật</strong></td><td>Retrain trên tập eval bị rò rỉ (train/eval cùng ảnh) → mAP tăng giả.</td><td>Cố định tập eval, tách khỏi tập gán, báo cáo cả trên <strong>hard subset</strong>.</td></tr>
+        <tr><td><strong>Retrain làm tệ hơn</strong></td><td>Model mới có thể kém hơn model cũ.</td><td>Giữ lại <strong>best checkpoint</strong> + so sánh cả hai, không mặc định "mới hơn là tốt hơn".</td></tr>
+        <tr><td><strong>Đo thời gian không công bằng</strong></td><td>So sánh manual vs pre-label với người/độ khó/điều kiện khác nhau → kết quả vô nghĩa.</td><td>Dùng <strong>cùng ảnh, cùng một người</strong> → đo đồng thời giảm thời gian lẫn giảm số box phải sửa.</td></tr>
+        <tr><td><strong>Quality gain của "nhóm 2 người"</strong></td><td>Chỉ có 1–2 annotator thật → phần review/QC sẽ là mô phỏng, mà vẫn được báo cáo như thật.</td><td>Nói rõ phần nào là <strong>human thật</strong>, phần nào là <strong>simulated</strong>, và thiết kế metric tương ứng.</td></tr>
+        <tr><td><strong>Demo bị rơi</strong></td><td>Phụ thuộc CVAT server thật → mạng lỗi là hỏng demo trước ban giám khảo.</td><td>CVAT local + <strong>offline export/import path</strong> làm fallback; cache sẵn <code>picked.txt</code>, <code>scores.csv</code>, <code>labels/</code> trong repo.</td></tr>
+        <tr><td><strong>Reproducibility thiếu</strong></td><td>Không seed, không config → không chạy lại được → mất điểm ở chính tiêu chí đã đề ra.</td><td>Seed cố định, <code>requirements.txt</code>, <code>config.yaml</code>, một lệnh <code>make demo</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card blue-l">
+    <h3>Gợi ý bố cục báo cáo cuối</h3>
+    <ol style="color:var(--txt-dim);padding-left:20px;margin-top:8px">
+      <li style="margin-bottom:7px">Bối cảnh &amp; baseline (manual, số liệu thô)</li>
+      <li style="margin-bottom:7px">Kiến trúc pipeline (diagram 1 trang)</li>
+      <li style="margin-bottom:7px">Từng chặng + cách hiện thực + cách kiểm tra</li>
+      <li style="margin-bottom:7px">Kết quả từng vòng (bảng + biểu đồ quality/cost theo vòng)</li>
+      <li style="margin-bottom:7px">Phân tích điểm nghẽn &amp; bài học <span style="color:var(--accent-2)">(rất được chấm điểm)</span></li>
+      <li style="margin-bottom:7px">Reproducibility: cách chạy lại, version, seed</li>
+      <li>Hạn chế &amp; hướng mở rộng</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Tham khảo: Day19</h2></div>
+
+  <div class="refbox">
+    <div class="rb-label">Tài liệu liên quan</div>
+    <p>
+      <strong>Day19</strong> — bài giảng <strong>"Tự động hóa và Active Learning"</strong> (AI.20K, cohort 5, L2-3), phần Chặng 5–6 (slide 128–137).
+    </p>
+    <p>
+      <strong>Liên quan trực tiếp và rất chặt</strong> — Day19 gần như chính là <em>bản vẽ kỹ thuật vận hành</em> của M50.
+      Nó mô tả đúng cái vòng lặp mà M50 phải dựng, ở tầng vận hành hằng ngày.
+      <br><br><em>Lưu ý: đây là kiến thức trên lớp, mang tính tham khảo — không phải hoạt động thực tế của nhóm.</em>
+    </p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:40%">Nội dung Day19</th><th>Ánh xạ sang M50</th></tr></thead>
+      <tbody>
+        <tr><td>Quy trình 6 chặng: Chọn mẫu (uncertainty) → Gán nhãn CVAT → QC (5% gold, ngưỡng 2%) → Đo đạc 4 chỉ số → Chạy trọn vòng</td><td><strong>Chính là chuỗi</strong> sample → pre-label → CVAT → review → retrain của M50</td></tr>
+        <tr><td>Lịch trình cố định 1 tuần/vòng: T2 chấm điểm & chọn mẫu → T3–T5 pre-label + sửa trên CVAT → T6 QC → cuối tuần huấn luyện lại → tuần sau lặp lại</td><td><strong>Lịch vận hành chuẩn</strong> cho M50</td></tr>
+        <tr><td>"Một thư mục, một lệnh": <code>scores.csv → chon_mau.py → picked.txt → CVAT → labels/ → qc.py + so_gold.py → jobs.csv, daily.csv, bảng tuần</code></td><td><strong>Cấu trúc deliverable + script tái lập</strong> của M50</td></tr>
+        <tr><td>4 chỉ số &amp; ngưỡng cảnh báo (tiến độ, tỷ lệ lỗi, giây/frame, chi phí/frame)</td><td><strong>Bộ chỉ số vận hành</strong> để đo M50</td></tr>
+        <tr><td>Quyết định trạng thái lô: <strong>Release / Rework / Hold</strong></td><td><strong>Cổng QC</strong> của M50</td></tr>
+        <tr><td>3 rủi ro: duyệt hình thức (→ đối chiếu gold), lệch guideline (→ thống kê lỗi chốt guideline), mất truy vết (→ ghi version nhãn từng lô)</td><td><strong>Đúng 3 rủi ro</strong> M50 phải chặn</td></tr>
+        <tr><td>Hiệu quả trước/sau tự động hóa: 2.000 frame/2 tuần → +1.200 frame/tuần; kiểm tra bằng mắt ~33 giờ → ~6–7 giờ</td><td><strong>Con số "annotation time saved"</strong> cho báo cáo M50</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<hr class="sep">
+
+<footer>
+  <p><strong>M50 — End-to-End Human-in-the-Loop Annotation Lab</strong> · Tài liệu phân tích cho nhóm G5 (AI.20K, cohort 5).</p>
+  <p>Các nhận xét phê bịch, rủi ro và gợi ý triển khai là suy luận từ mô tả đề tài, không phải nội dung trực tiếp từ tài liệu gốc.</p>
+</footer>
+
+</div>
+</body>
+</html>

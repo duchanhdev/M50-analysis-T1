@@ -1,0 +1,18 @@
+# Files that must never be published
+# Nguồn đề tài, tài liệu lớp, báo cáo nội bộ của nhóm
+de-tai-cohort-5a-20261202.xlsx
+de-tai-m50.txt
+Day19.txt
+bao-cao-tuan-4-buoi-1.md
+*.md
+!README.md
+
+# Bản sao lưu
+*- Copy.html
+*Copy*.html
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
