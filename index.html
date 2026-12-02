@@ -75,6 +75,47 @@ section{margin-bottom:48px;scroll-margin-top:20px}
 h2{font-size:clamp(20px,2.6vw,27px);font-weight:650;letter-spacing:-.015em}
 .sec-lead{color:var(--txt-dim);max-width:88ch;margin:6px 0 22px}
 
+/* ============ ORIGINAL BRIEF ============ */
+.brief{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  border-left:3px solid var(--violet);padding:26px 28px;margin:18px 0;
+}
+.brief .bf-head{
+  display:flex;align-items:center;gap:9px;margin-bottom:18px;
+  padding-bottom:14px;border-bottom:1px solid var(--line-soft);
+}
+.brief .bf-head .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--violet);flex:0 0 auto;
+}
+.brief .bf-head span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--violet);font-weight:600;
+}
+.brief dl{margin:0;display:grid;grid-template-columns:190px 1fr;gap:0 22px}
+.brief dt{
+  font-size:12.5px;font-weight:640;color:var(--txt);padding:13px 0 13px;
+  border-top:1px solid var(--line-soft);
+}
+.brief dt:first-of-type,.brief dd:first-of-type{border-top:none}
+.brief dd{
+  margin:0;padding:13px 0;font-size:14.5px;color:var(--txt-dim);line-height:1.62;
+  border-top:1px solid var(--line-soft);
+}
+.brief dd strong{color:var(--txt)}
+.brief dd .pipe{
+  font-family:var(--mono);font-size:13.5px;color:var(--accent);
+  background:rgba(77,163,255,.08);border:1px solid rgba(77,163,255,.22);
+  border-radius:6px;padding:2px 7px;white-space:nowrap;display:inline-block;margin:2px 3px 2px 0;
+}
+.brief dd .meta{display:block;margin-top:10px;font-size:13.5px;color:var(--txt-faint)}
+.brief dd ul{margin:8px 0 0;padding-left:19px}
+.brief dd li{margin-bottom:6px}
+.brief dd li:last-child{margin-bottom:0}
+.brief .bf-note{
+  margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:13px;color:var(--txt-faint);
+}
+
 /* ============ REF BOX ============ */
 .refbox{
   background:linear-gradient(180deg,rgba(255,212,121,.055),rgba(255,212,121,.012));
@@ -260,15 +301,16 @@ footer .updated span{color:var(--accent)}
   <div class="toc-title">Mục lục</div>
   <ol>
     <li><a href="#s1">Vị trí trong danh sách đề tài</a></li>
-    <li><a href="#s2">M50 là bài toán về cái gì</a></li>
-    <li><a href="#s3">Giải quyết vấn đề gì</a></li>
-    <li><a href="#s4">Ý tưởng cốt lỗi</a></li>
-    <li><a href="#s5">Đầu ra cuối cùng</a></li>
-    <li><a href="#s6">Kiểm tra &amp; QC</a></li>
-    <li><a href="#s7">Kịch bản demo</a></li>
-    <li><a href="#s8">Tính ứng dụng</a></li>
-    <li><a href="#s9">Rủi ro &amp; bẫy cần tránh</a></li>
-    <li><a href="#s10">Tham khảo: Day19</a></li>
+    <li><a href="#s1b">Đề tài gốc — nguyên văn</a></li>
+    <li><a href="#s3">M50 là bài toán về cái gì</a></li>
+    <li><a href="#s4">Giải quyết vấn đề gì</a></li>
+    <li><a href="#s5">Ý tưởng cốt lỗi</a></li>
+    <li><a href="#s6">Đầu ra cuối cùng</a></li>
+    <li><a href="#s7">Kiểm tra &amp; QC</a></li>
+    <li><a href="#s8">Kịch bản demo</a></li>
+    <li><a href="#s9">Tính ứng dụng</a></li>
+    <li><a href="#s10">Rủi ro &amp; bẫy cần tránh</a></li>
+    <li><a href="#s11">Tham khảo: Day19</a></li>
   </ol>
 </nav>
 
@@ -306,9 +348,68 @@ footer .updated span{color:var(--accent)}
   </div>
 </section>
 
+<!-- ============ 1B · NGUYÊN VĂN ĐỀ TÀI ============ -->
+<section id="s1b">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Đề tài gốc — nguyên văn</h2></div>
+  <p class="sec-lead">
+    Toàn bộ nội dung đề tài M50 trong danh mục, giữ nguyên văn. Các mục phía sau là phần diễn giải và phân tích.
+  </p>
+
+  <div class="brief">
+    <div class="bf-head">
+      <span class="dot"></span>
+      <span>Đề tài M50 — nguyên văn từ danh mục</span>
+    </div>
+    <dl>
+      <dt>Khối / Lĩnh vực</dt>
+      <dd>Catalogue mở rộng</dd>
+
+      <dt>Mã đề</dt>
+      <dd><strong>M50</strong></dd>
+
+      <dt>Tên đề tài</dt>
+      <dd><strong>End-to-End Human-in-the-Loop Annotation Lab</strong></dd>
+
+      <dt>Mô tả bài toán</dt>
+      <dd>
+        Xây pipeline hoàn chỉnh:
+        <span class="pipe">sample</span><span class="pipe">pre-label</span><span class="pipe">CVAT</span><span class="pipe">review</span><span class="pipe">retrain</span><span class="pipe">chọn hard cases</span><span class="pipe">vòng mới</span>
+        <span class="meta">
+          Chủ đề gốc: Apps &amp; Platform<br>
+          Dữ liệu: BDD100K + dữ liệu unlabeled<br>
+          Mức độ: Nâng cao
+        </span>
+      </dd>
+
+      <dt>Yêu cầu đầu ra gợi ý</dt>
+      <dd>
+        <strong>Đầu ra:</strong> Demo end-to-end + dataset versioned + model before/after + report.
+        <ul>
+          <li>Demo end-to-end</li>
+          <li>Dataset versioned</li>
+          <li>Model before/after</li>
+          <li>Report</li>
+        </ul>
+      </dd>
+
+      <dt>Chỉ số đo (baseline → pilot)</dt>
+      <dd>
+        <ul>
+          <li>Quality gain</li>
+          <li>Annotation time saved</li>
+          <li>Reproducibility</li>
+        </ul>
+      </dd>
+    </dl>
+    <p class="bf-note">
+      Chỉ số đo được yêu cầu theo dạng <strong>baseline → pilot</strong>: so sánh trước và sau khi áp dụng pipeline.
+    </p>
+  </div>
+</section>
+
 <!-- ============ 2 ============ -->
-<section id="s2">
-  <div class="sec-head"><span class="sec-num">02</span><h2>M50 là bài toán về cái gì</h2></div>
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>M50 là bài toán về cái gì</h2></div>
 
   <div class="card blue-l">
     <h3>Bài toán trong một câu</h3>
@@ -350,8 +451,8 @@ footer .updated span{color:var(--accent)}
 </section>
 
 <!-- ============ 3 ============ -->
-<section id="s3">
-  <div class="sec-head"><span class="sec-num">03</span><h2>Nó giải quyết vấn đề gì</h2></div>
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Nó giải quyết vấn đề gì</h2></div>
   <p class="sec-lead">Vấn đề gốc: gán nhãn ảnh tự lái bằng tay là nghẽn cổ chai (bottleneck) của mọi dự án AI lái xe.</p>
 
   <div class="tbl-wrap">
@@ -380,8 +481,8 @@ footer .updated span{color:var(--accent)}
 </section>
 
 <!-- ============ 4 ============ -->
-<section id="s4">
-  <div class="sec-head"><span class="sec-num">04</span><h2>Ý tưởng cốt lỗi</h2></div>
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Ý tưởng cốt lỗi</h2></div>
 
   <div class="callout">
     <div class="co-label">Cốt lỗi</div>
@@ -557,8 +658,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 5 ============ -->
-<section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2>Đầu ra cuối cùng</h2></div>
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Đầu ra cuối cùng</h2></div>
   <p class="sec-lead">Theo sheet: <code>Demo end-to-end + dataset versioned + model before/after + report</code>. Bốn món đồ — tất cả đều phải <strong>nhìn thấy được</strong> và <strong>chạy lại được</strong>.</p>
 
   <div class="grid3">
@@ -603,8 +704,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 6 ============ -->
-<section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2>Kiểm tra (QC)</h2></div>
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Kiểm tra (QC)</h2></div>
   <p class="sec-lead">QC với cơ chế <strong>gold set</strong> chống gian lận ngầm — điểm mấu chốt để chất lượng không trôi.</p>
 
   <div class="tbl-wrap">
@@ -637,8 +738,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 7 ============ -->
-<section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2>Kịch bản demo</h2></div>
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Kịch bản demo</h2></div>
   <p class="sec-lead">Câu chuyện kể chuẩn, 10 phút — mục tiêu làm ban giám khảo tin vào con số.</p>
 
   <div class="tl">
@@ -662,8 +763,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 8 ============ -->
-<section id="s8">
-  <div class="sec-head"><span class="sec-num">08</span><h2>Tính ứng dụng</h2></div>
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Tính ứng dụng</h2></div>
 
   <h3 style="margin:10px 0 14px;font-size:18px;font-weight:640">Ứng dụng trực tiếp</h3>
   <p class="sec-lead" style="margin-bottom:16px">Đây là giá trị thực, không phải bài tập học thuật.</p>
@@ -687,8 +788,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 9 ============ -->
-<section id="s9">
-  <div class="sec-head"><span class="sec-num">09</span><h2>Rủi ro &amp; bẫy cần tránh</h2></div>
+<section id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Rủi ro &amp; bẫy cần tránh</h2></div>
   <p class="sec-lead">Để đề tài không "đẹp nhưng rỗng" — những lỗi này rất dễ mắc và rất dễ bị ban giám khảo hỏi.</p>
 
   <div class="tbl-wrap">
@@ -721,8 +822,8 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 </section>
 
 <!-- ============ 10 ============ -->
-<section id="s10">
-  <div class="sec-head"><span class="sec-num">10</span><h2>Tham khảo: Day19</h2></div>
+<section id="s11">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Tham khảo: Day19</h2></div>
 
   <div class="refbox">
     <div class="rb-label">Tài liệu liên quan</div>
