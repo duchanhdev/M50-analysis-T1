@@ -223,6 +223,11 @@ hr.sep{border:none;border-top:1px solid var(--line-soft);margin:40px 0}
 
 footer{border-top:1px solid var(--line-soft);padding-top:24px;font-size:13.5px;color:var(--txt-faint)}
 footer p{margin-bottom:6px}
+footer .updated{
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+}
+footer .updated span{color:var(--accent)}
 
 @media (max-width:660px){
   .wrap{padding:0 16px 60px}
@@ -246,6 +251,7 @@ footer p{margin-bottom:6px}
     <span class="chip">Chủ đề gốc <b>Apps &amp; Platform</b></span>
     <span class="chip">Dữ liệu <b>BDD100K + unlabeled</b></span>
     <span class="chip">Mức độ <b>Nâng cao</b></span>
+    <span class="chip">Phiên bản <b>v1.0</b></span>
   </div>
 </header>
 
@@ -751,7 +757,24 @@ picked = rank_by_class(score, K=<span class="n">2000</span>)   <span class="c">#
 <footer>
   <p><strong>M50 — End-to-End Human-in-the-Loop Annotation Lab</strong> · Tài liệu phân tích cho nhóm G5 (AI.20K, cohort 5).</p>
   <p>Các nhận xét phê bịch, rủi ro và gợi ý triển khai là suy luận từ mô tả đề tài, không phải nội dung trực tiếp từ tài liệu gốc.</p>
+  <p class="updated">Cập nhật lần cuối: <span id="last-updated">—</span></p>
 </footer>
+
+<script>
+  // Tu dong hien ngay cap nhat gan nhat theo commit cua Git
+  fetch('https://api.github.com/repos/duchanhdev/M50-analysis-T1/commits?path=index.html&per_page=1')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (d) {
+      var el = document.getElementById('last-updated');
+      if (!el || !d.length) return;
+      var c = d[0].commit;
+      var date = new Date(c.author.date);
+      el.textContent = date.toLocaleDateString('vi-VN', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }) + ' · ' + c.message.split('\n')[0].slice(0, 80);
+    })
+    .catch(function () { /* offline: giu nguyen gia tri mac dinh */ });
+</script>
 
 </div>
 </body>

@@ -2,7 +2,9 @@
 
 Tài liệu phân tích đề tài **M50**, publish bằng **GitHub Pages**.
 
-🔗 **Trang web:** https://duchanhdev.github.io/m50-analysis/
+🔗 **Trang web:** https://duchanhdev.github.io/M50-analysis-T1/
+
+> **Lưu ý:** tên repo là `M50-analysis-T1` (viết hoa `M50`), nên URL có phân biệt hoa/thường.
 
 ---
 
@@ -36,6 +38,23 @@ Trang là **một file HTML độc lập** — không dùng framework, không CD
 
 ---
 
+## Bật GitHub Pages (lần đầu)
+
+Trang hiện tại báo **404** vì GitHub Pages chưa được bật cho repo này. Làm theo các bước sau (1 lần duy nhất):
+
+1. Mở repo: https://github.com/duchanhdev/M50-analysis-T1
+2. Tab **Settings** → mục **Code and automation** → **Pages**
+3. **Build and deployment** → **Source**: chọn **Deploy from a branch**
+4. **Branch**: `main` · **Folder**: `/ (root)` → **Save**
+
+Chờ **1–2 phút**, GitHub hiện thông báo *"Your site is live at ..."*. Sau đó truy cập:
+
+🔗 https://duchanhdev.github.io/M50-analysis-T1/
+
+> Nếu vẫn 404 sau 5 phút: kiểm tra repo **Settings → Pages** đã lưu đúng source chưa, và thử đổi tên repo thành chữ thường (`m50-analysis-t1`) — repo có ký tự hoa thì URL phải giữ nguyên chữ hoa.
+
+---
+
 ## Cập nhật phiên bản mới
 
 Sửa `index.html` → commit → push. GitHub Pages tự rebuild trong vài phút.
@@ -58,21 +77,15 @@ Sau khi push, chờ **1–5 phút** rồi tải lại trang (bấm `Ctrl+F5` đ�
 
 ### Bump version hiển thị trên trang
 
-Nếu muốn hiện số phiên bản, sửa dòng `<span class="chip">` trong `index.html` và commit như bình thường.
+Sửa chip trong header của `index.html`:
 
----
+```html
+<span class="chip">Phiên bản <b>v1.0</b></span>
+```
 
-## Bật GitHub Pages (lần đầu)
+Đổi `v1.0` → `v1.1` → `v2.0` … rồi commit như bình thường.
 
-1. Vào repo trên GitHub → tab **Settings**
-2. **Pages** (mục *Code and automation*)
-3. **Source**: chọn **Deploy from a branch**
-4. **Branch**: `main` · **Folder**: `/ (root)`
-5. **Save**
-
-Sau ~1–2 phút, trang sẽ ở `https://<user>.github.io/<repo>/`.
-
-> Link đúng đã ghi ở đầu file này — nếu bạn đổi tên repo thì sửa lại link cho khớp.
+Dòng **"Cập nhật lần cuối"** ở footer **tự động** lấy từ commit gần nhất trên GitHub — không cần sửa tay. Nếu repo đổi tên, sửa URL trong thẻ `<script>` cuối file cho khớp.
 
 ---
 
