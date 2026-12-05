@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M50 — Kiến trúc, Quản lý dữ liệu &amp; Vận hành | Phân tích thiết kế</title>
+<style>
+:root{
+  --bg:#0b0f14;
+  --bg-soft:#111721;
+  --panel:#151c26;
+  --panel-2:#1a2330;
+  --panel-3:#1e2836;
+  --line:#263243;
+  --line-soft:#1e2733;
+  --txt:#e8eef5;
+  --txt-dim:#9dabbb;
+  --txt-faint:#6d7b8c;
+  --accent:#4da3ff;
+  --accent-2:#5fd6a8;
+  --warn:#ffb454;
+  --danger:#ff7a85;
+  --violet:#b78cff;
+  --gold:#ffd479;
+  --radius:14px;
+  --mono:"Cascadia Code","JetBrains Mono","Fira Code",Consolas,monospace;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{
+  background:var(--bg);color:var(--txt);font-family:var(--sans);
+  line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 460px at 10% -6%, rgba(77,163,255,.14), transparent 60%),
+    radial-gradient(720px 400px at 94% 2%, rgba(183,140,255,.10), transparent 60%);
+}
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 24px 110px}
+
+header.hero{padding:58px 0 34px;border-bottom:1px solid var(--line-soft);margin-bottom:34px}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  background:rgba(77,163,255,.10);border:1px solid rgba(77,163,255,.28);
+  padding:6px 13px;border-radius:999px;margin-bottom:20px;
+}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+h1{font-size:clamp(26px,4.2vw,44px);line-height:1.15;font-weight:700;letter-spacing:-.022em;margin-bottom:12px}
+h1 .code{font-family:var(--mono);color:var(--accent);font-weight:600}
+.subtitle{font-size:clamp(16px,2vw,20px);color:var(--txt-dim);max-width:78ch;font-weight:400}
+.meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{
+  font-family:var(--mono);font-size:12.5px;color:var(--txt-dim);
+  background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:8px;
+  display:inline-flex;gap:7px;align-items:center;
+}
+.chip b{color:var(--txt);font-weight:600}
+.chip.ok{color:var(--accent-2);border-color:rgba(95,214,168,.3);background:rgba(95,214,168,.07)}
+
+section{margin-bottom:48px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:baseline;gap:13px;margin-bottom:6px;flex-wrap:wrap}
+.sec-num{
+  font-family:var(--mono);font-size:11.5px;color:var(--accent);
+  background:rgba(77,163,255,.11);border:1px solid rgba(77,163,255,.3);
+  width:29px;height:29px;border-radius:9px;display:inline-flex;
+  align-items:center;justify-content:center;flex:0 0 auto;font-weight:600;
+}
+.sec-num.gold{color:var(--gold);background:rgba(255,212,121,.11);border-color:rgba(255,212,121,.32)}
+.sec-num.green{color:var(--accent-2);background:rgba(95,214,168,.11);border-color:rgba(95,214,168,.32)}
+.sec-num.violet{color:var(--violet);background:rgba(183,140,255,.11);border-color:rgba(183,140,255,.32)}
+h2{font-size:clamp(20px,2.6vw,27px);font-weight:650;letter-spacing:-.015em}
+.sec-lead{color:var(--txt-dim);max-width:88ch;margin:6px 0 22px}
+
+.brief{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  border-left:3px solid var(--violet);padding:26px 28px;margin:18px 0;
+}
+.brief .bf-head{
+  display:flex;align-items:center;gap:9px;margin-bottom:18px;
+  padding-bottom:14px;border-bottom:1px solid var(--line-soft);
+}
+.brief .bf-head .dot{width:7px;height:7px;border-radius:50%;background:var(--violet);flex:0 0 auto}
+.brief .bf-head span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--violet);font-weight:600;
+}
+.brief dl{margin:0;display:grid;grid-template-columns:190px 1fr;gap:0 22px}
+.brief dt{
+  font-size:12.5px;font-weight:640;color:var(--txt);padding:13px 0 13px;
+  border-top:1px solid var(--line-soft);
+}
+.brief dt:first-of-type,.brief dd:first-of-type{border-top:none}
+.brief dd{
+  margin:0;padding:13px 0;font-size:14.5px;color:var(--txt-dim);line-height:1.62;
+  border-top:1px solid var(--line-soft);
+}
+.brief dd strong{color:var(--txt)}
+.brief dd .pipe{
+  font-family:var(--mono);font-size:13.5px;color:var(--accent);
+  background:rgba(77,163,255,.08);border:1px solid rgba(77,163,255,.22);
+  border-radius:6px;padding:2px 7px;white-space:nowrap;display:inline-block;margin:2px 3px 2px 0;
+}
+.brief dd .meta{display:block;margin-top:10px;font-size:13.5px;color:var(--txt-faint)}
+.brief dd ul{margin:8px 0 0;padding-left:19px}
+.brief dd li{margin-bottom:6px}
+.brief dd li:last-child{margin-bottom:0}
+.brief .bf-note{
+  margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+  font-size:13px;color:var(--txt-faint);
+}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px 26px;margin-bottom:16px}
+.card.blue-l{border-left:3px solid var(--accent)}
+.card.green-l{border-left:3px solid var(--accent-2)}
+.card.warn-l{border-left:3px solid var(--warn)}
+.card.violet-l{border-left:3px solid var(--violet)}
+.card.gold-l{border-left:3px solid var(--gold)}
+.card.red-l{border-left:3px solid var(--danger)}
+.card h3{font-size:17px;font-weight:640;margin-bottom:12px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.card h3 .tag{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px;background:var(--panel-3);
+  border:1px solid var(--line);color:var(--txt-dim);font-weight:500;
+}
+.card h4{font-size:15px;font-weight:640;color:var(--txt);margin:18px 0 6px}
+.card p{margin-bottom:11px;color:var(--txt-dim);max-width:88ch}
+.card p:last-child{margin-bottom:0}
+.card strong{color:var(--txt);font-weight:600}
+.card em{color:var(--accent-2);font-style:normal;font-weight:600}
+
+ul.clean{list-style:none;margin:10px 0 4px;padding:0}
+ul.clean li{position:relative;padding-left:21px;margin-bottom:8px;color:var(--txt-dim);max-width:88ch}
+ul.clean li::before{content:"";position:absolute;left:4px;top:10px;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.75}
+ul.clean.green li::before{background:var(--accent-2)}
+ul.clean.warn li::before{background:var(--warn)}
+ul.clean.violet li::before{background:var(--violet)}
+ul.clean.gold li::before{background:var(--gold)}
+ul.clean.red li::before{background:var(--danger)}
+ul.clean li strong{color:var(--txt)}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:15px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:540px}
+thead th{
+  background:var(--panel-2);text-align:left;padding:12px 15px;font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--txt-faint);font-weight:650;white-space:nowrap;border-bottom:1px solid var(--line);
+}
+tbody td{padding:12px 15px;border-bottom:1px solid var(--line-soft);color:var(--txt-dim);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.018)}
+td strong{color:var(--txt)}
+td code,p code,li code,.card code,th code{
+  font-family:var(--mono);font-size:.87em;color:var(--accent-2);
+  background:rgba(95,214,168,.09);padding:2px 6px;border-radius:5px;
+}
+th.mono,td.mono{font-family:var(--mono);font-size:13px;white-space:nowrap}
+td.good{color:var(--accent-2)}
+td.bad{color:var(--danger)}
+td.warnc{color:var(--warn)}
+
+.pipe{background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px;overflow-x:auto;margin:16px 0}
+.pipe-track{display:flex;align-items:stretch;min-width:800px}
+.pipe-node{
+  flex:1;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:14px 12px;min-width:0;
+}
+.pipe-node .pn-idx{
+  font-family:var(--mono);font-size:10.5px;color:var(--accent);
+  border:1px solid rgba(77,163,255,.3);background:rgba(77,163,255,.09);
+  border-radius:5px;padding:1px 6px;display:inline-block;margin-bottom:7px;
+}
+.pipe-node .pn-title{font-size:13px;font-weight:640;color:var(--txt);margin-bottom:3px;line-height:1.35}
+.pipe-node .pn-sub{font-size:11.5px;color:var(--txt-faint);line-height:1.5;font-family:var(--mono)}
+.pipe-arrow{display:flex;align-items:center;justify-content:center;color:var(--line);font-size:18px;padding:0 6px;flex:0 0 auto}
+.pipe-node.hi{border-color:rgba(255,180,84,.45);background:linear-gradient(180deg,rgba(255,180,84,.07),var(--panel))}
+.pipe-node.hi .pn-idx{color:var(--warn);border-color:rgba(255,180,84,.35);background:rgba(255,180,84,.1)}
+.pipe-node.hi .pn-title{color:var(--warn)}
+.pipe-node.ok{border-color:rgba(95,214,168,.42);background:linear-gradient(180deg,rgba(95,214,168,.07),var(--panel))}
+.pipe-node.ok .pn-idx{color:var(--accent-2);border-color:rgba(95,214,168,.32);background:rgba(95,214,168,.1)}
+.pipe-node.ok .pn-title{color:var(--accent-2)}
+.loop-note{
+  margin-top:14px;padding:13px 16px;border-radius:10px;
+  background:rgba(183,140,255,.07);border:1px dashed rgba(183,140,255,.34);
+  color:var(--txt-dim);font-size:14px;display:flex;gap:11px;align-items:flex-start;
+}
+.loop-note b{color:var(--violet)}
+.loop-note .ic{color:var(--violet);font-size:15px;flex:0 0 auto;line-height:1.5}
+
+.callout{border-radius:var(--radius);padding:19px 22px;margin:16px 0;border:1px solid rgba(77,163,255,.26);
+  background:linear-gradient(180deg,rgba(77,163,255,.075),rgba(77,163,255,.02))}
+.callout .co-label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;font-weight:600}
+.callout p{color:var(--txt);font-size:15.5px;margin:0;max-width:90ch}
+.callout.green{border-color:rgba(95,214,168,.26);background:linear-gradient(180deg,rgba(95,214,168,.075),rgba(95,214,168,.02))}
+.callout.green .co-label{color:var(--accent-2)}
+.callout.warn{border-color:rgba(255,180,84,.26);background:linear-gradient(180deg,rgba(255,180,84,.075),rgba(255,180,84,.02))}
+.callout.warn .co-label{color:var(--warn)}
+.callout.violet{border-color:rgba(183,140,255,.26);background:linear-gradient(180deg,rgba(183,140,255,.075),rgba(183,140,255,.02))}
+.callout.violet .co-label{color:var(--violet)}
+.callout.red{border-color:rgba(255,122,133,.26);background:linear-gradient(180deg,rgba(255,122,133,.075),rgba(255,122,133,.02))}
+.callout.red .co-label{color:var(--danger)}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(305px,1fr));gap:15px;margin:15px 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:13px;margin:15px 0}
+.mini{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:17px 18px}
+.mini .m-top{font-size:12.5px;color:var(--txt-faint);margin-bottom:8px;letter-spacing:.03em}
+.mini .m-val{font-size:24px;font-weight:680;font-family:var(--mono);letter-spacing:-.02em;line-height:1.15}
+.mini .m-val small{font-size:13px;font-weight:500;color:var(--txt-dim);font-family:inherit}
+.mini .m-note{font-size:12.5px;color:var(--txt-faint);margin-top:6px;line-height:1.55}
+.mini.b .m-val{color:var(--accent)}
+.mini.g .m-val{color:var(--accent-2)}
+.mini.w .m-val{color:var(--warn)}
+.mini.v .m-val{color:var(--violet)}
+.mini.gd .m-val{color:var(--gold)}
+
+pre{background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;padding:15px 17px;overflow-x:auto;margin:13px 0}
+pre code{font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#c9d5e3;display:block;white-space:pre}
+pre .c{color:var(--txt-faint);font-style:italic}
+pre .k{color:var(--violet)}
+pre .f{color:var(--accent)}
+pre .s{color:var(--accent-2)}
+pre .n{color:var(--warn)}
+
+/* ============ TREE ============ */
+.tree{
+  background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 22px;overflow-x:auto;margin:15px 0;
+}
+.tree pre{background:none;border:none;padding:0;margin:0}
+.tree code{font-family:var(--mono);font-size:12.8px;line-height:1.72;color:var(--txt-dim);white-space:pre}
+.tree .f{color:var(--accent)}
+.tree .d{color:var(--gold)}
+.tree .c{color:var(--txt-faint);font-style:italic}
+.tree .k{color:var(--violet)}
+.tree .s{color:var(--accent-2)}
+.tree .w{color:var(--warn)}
+
+/* ============ LAYER DIAGRAM ============ */
+.layers{display:flex;flex-direction:column;gap:7px;margin:16px 0}
+.layer{
+  display:grid;grid-template-columns:185px 1fr;gap:18px;align-items:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 18px;
+}
+.layer.l1{border-left:3px solid var(--gold)}
+.layer.l2{border-left:3px solid var(--violet)}
+.layer.l3{border-left:3px solid var(--accent)}
+.layer.l4{border-left:3px solid var(--accent-2)}
+.layer .l-name{font-family:var(--mono);font-size:13.5px;font-weight:600}
+.layer.l1 .l-name{color:var(--gold)}
+.layer.l2 .l-name{color:var(--violet)}
+.layer.l3 .l-name{color:var(--accent)}
+.layer.l4 .l-name{color:var(--accent-2)}
+.layer .l-desc{font-size:14px;color:var(--txt-dim)}
+.layer .l-desc b{color:var(--txt)}
+.layer .l-tag{
+  font-family:var(--mono);font-size:10.5px;color:var(--txt-faint);
+  border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-left:7px;
+}
+.layer-indent{margin-left:22px}
+
+/* ============ PROOF ============ */
+.proof{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px 24px;margin:15px 0;border-left:3px solid var(--accent-2);
+}
+.proof .pf-head{
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent-2);margin-bottom:14px;font-weight:600;
+}
+.proof .pf-row{
+  display:grid;grid-template-columns:200px 1fr;gap:8px 18px;
+  font-size:14.2px;padding:9px 0;border-bottom:1px dashed var(--line-soft);
+}
+.proof .pf-row:last-child{border-bottom:none}
+.proof .pf-row .pf-k{color:var(--txt-faint);font-family:var(--mono);font-size:12.4px}
+.proof .pf-row .pf-v{color:var(--txt-dim)}
+.proof .pf-row .pf-v b{color:var(--txt)}
+.proof .pf-row .pf-v .n{color:var(--accent-2);font-family:var(--mono)}
+
+hr.sep{border:none;border-top:1px solid var(--line-soft);margin:40px 0}
+
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:21px 24px;margin-bottom:40px}
+.toc-title{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--txt-faint);margin-bottom:13px;font-weight:600}
+.toc ol{list-style:none;counter-reset:t;display:grid;grid-template-columns:repeat(auto-fit,minmax(295px,1fr));gap:8px 24px}
+.toc li{counter-increment:t}
+.toc a{display:flex;gap:10px;color:var(--txt-dim);text-decoration:none;font-size:14.5px;padding:6px 9px;border-radius:8px;transition:.16s}
+.toc a::before{content:counter(t,decimal-leading-zero);font-family:var(--mono);font-size:11.5px;color:var(--accent);opacity:.65;flex:0 0 auto;padding-top:2px}
+.toc a:hover{background:rgba(77,163,255,.09);color:var(--txt)}
+.toc a .dotm{color:var(--gold);font-size:15px;line-height:1;flex:0 0 auto}
+
+footer{border-top:1px solid var(--line-soft);padding-top:24px;font-size:13.5px;color:var(--txt-faint)}
+footer p{margin-bottom:6px}
+footer .updated{
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;
+}
+footer .updated span{color:var(--accent)}
+
+@media (max-width:660px){
+  .wrap{padding:0 16px 60px}
+  .card{padding:19px 17px}
+  header.hero{padding:42px 0 28px}
+  .sec-head{gap:10px}
+  .layer{grid-template-columns:1fr;gap:5px}
+  .proof .pf-row{grid-template-columns:1fr;gap:2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><span class="dot"></span>Tài liệu thiết kế · Suy diễn từ bài toán → kiến trúc → dữ liệu → vận hành</div>
+  <h1><span class="code">M50</span> — Kiến trúc, Quản lý dữ liệu &amp; Vận hành</h1>
+  <p class="subtitle">
+    Tài liệu này suy diễn ngược từ bài toán: <strong>mục tiêu</strong> → <strong>3 trụ cột bằng chứng</strong> →
+    <strong>cấu trúc code</strong> → <strong>cấu trúc dữ liệu</strong> → <strong>cơ chế vận hành</strong>,
+    với nguyên tắc duy nhất: <em>mọi dòng cấu trúc phải trả lời được một câu hỏi cụ thể</em>.
+  </p>
+  <div class="meta-row">
+    <span class="chip">Mã đề <b>M50</b></span>
+    <span class="chip">Nguồn <b>đề bài + Day19</b></span>
+    <span class="chip">Dữ liệu <b>BDD100K + unlabeled</b></span>
+    <span class="chip">Mô hình <b>1 code · N lô</b></span>
+    <span class="chip">Phiên bản <b>v1.0</b></span>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-title">Mục lục</div>
+  <ol>
+    <li><a href="#s1">Bài toán — mục tiêu &amp; 4 câu hỏi bằng chứng</a></li>
+    <li><a href="#s2">Suy diễn: từ bài toán → 3 trụ cột</a></li>
+    <li><a href="#s3">Mô hình 4 tầng: lô → đợt → job → ảnh</a></li>
+    <li><a href="#s4">Chu trình 7 bước (S0–S6)</a></li>
+    <li><a href="#s5">Cấu trúc code — 1 repo</a></li>
+    <li><a href="#s6">Cấu trúc dữ liệu — đa lô</a></li>
+    <li><a href="#s7">Quản lý version (4 loại)</a></li>
+    <li><a href="#s8">Chứng minh: chi phí rẻ</a></li>
+    <li><a href="#s9">Chứng minh: chất lượng không tụt</a></li>
+    <li><a href="#s10">Chứng minh: vòng lặp có ích</a></li>
+    <li><a href="#s11">Điều tra &amp; tái lập</a></li>
+    <li><a href="#s12">Vận hành — 1 code, nhiều lô</a></li>
+    <li><a href="#s13">Phản biện &amp; đối chiếu đề bài</a></li>
+  </ol>
+</nav>
+
+<!-- ============ 1 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>Bài toán — mục tiêu &amp; 4 câu hỏi bằng chứng</h2></div>
+  <p class="sec-lead">
+    Mọi thiết kế về sau đều là <strong>hệ quả</strong> của phần này. Nếu phần này sai, mọi thứ vô nghĩa.
+  </p>
+
+  <div class="brief">
+    <div class="bf-head"><span class="dot"></span><span>Đề bài — nguyên văn</span></div>
+    <dl>
+      <dt>Mã đề / Tên</dt>
+      <dd><strong>M50 — End-to-End Human-in-the-Loop Annotation Lab</strong></dd>
+      <dt>Mô tả bài toán</dt>
+      <dd>Xây pipeline hoàn chỉnh:
+        <span class="pipe">sample → pre-label → CVAT → review → retrain → chọn hard cases → vòng mới</span>
+      </dd>
+      <dt>Dữ liệu</dt>
+      <dd>BDD100K + dữ liệu unlabeled</dd>
+      <dt>Đầu ra gợi ý</dt>
+      <dd>Demo end-to-end + <strong>dataset versioned</strong> + model before/after + report</dd>
+      <dt>Chỉ số đo</dt>
+      <dd>Quality gain · annotation time saved · reproducibility</dd>
+    </dl>
+  </div>
+
+  <div class="callout violet">
+    <div class="co-label">Bài toán trong 1 câu</div>
+    <p>
+      Xây hệ thống gán nhãn ảnh <strong>có vòng lặp</strong>: dùng chính model đang huấn luyện để đoán box trước,
+      cho người sửa — để gán cùng một tập ảnh <strong>nhanh hơn và rẻ hơn</strong>,
+      mà <strong>chất lượng nhãn không bị giảm</strong>.
+    </p>
+  </div>
+
+  <div class="grid2">
+    <div class="card green-l">
+      <h3>Mục tiêu <span class="tag">cần đạt</span></h3>
+      <ul class="clean green">
+        <li>Chi phí gán / <strong>frame giảm</strong> (không phải "gán ít đi")</li>
+        <li>Chất lượng nhãn cuối <strong>không giảm</strong> — là <em>ràng buộc</em>, không phải mục tiêu tối đa</li>
+        <li>Vòng lặp <strong>tích luỹ</strong> giá trị qua các đợt</li>
+        <li>Chạy lại ra kết quả y hệt</li>
+      </ul>
+    </div>
+    <div class="card red-l">
+      <h3>KHÔNG phải mục tiêu <span class="tag">sai lệch</span></h3>
+      <ul class="clean red">
+        <li>Làm model giỏi nhất — model là <strong>hệ quả</strong>, không phải đích</li>
+        <li>Gán nhiều ảnh hơn — "nhanh nhất, rẻ nhất" không phải "nhiều nhất"</li>
+        <li>Chọn ảnh khó để phủ edge case — đó là tư duy data-centric, M50 là cost-centric</li>
+        <li>Tối ưu cho đúng tập 20k — demo dùng ~1.5k thật, ngoại suy lên 20k</li>
+        <li>Dùng 2 model để disagreement — đó là <em>công thức</em>, không phải mục tiêu</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">4 câu hỏi bằng chứng</h3>
+  <p class="sec-lead">
+    Đề bài liệt kê 3 chỉ số, nhưng để <em>chứng minh</em> thì cần tách thành 4 câu hỏi,
+    mỗi câu cần bằng chứng riêng biệt — không dùng lại chung được.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:44px">#</th><th>Câu hỏi</th><th>Đo ở đâu</th><th>Loại bằng chứng</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">Q1</td>
+        <td><strong>Chi phí gán có thực sự giảm không?</strong></td>
+        <td class="mono">tập gán</td>
+        <td>thời gian <strong>paired</strong> (cùng ảnh, cùng người) + số box phải sửa</td>
+      </tr>
+      <tr>
+        <td class="mono">Q2</td>
+        <td><strong>Chất lượng nhãn cuối có đúng không?</strong></td>
+        <td class="mono">tập gán</td>
+        <td>rule 100% box + gold set có CI + <strong>provenance theo từng box</strong></td>
+      </tr>
+      <tr>
+        <td class="mono">Q3</td>
+        <td><strong>Chất lượng model có tụt không? Vòng lặp có tạo giá trị không?</strong></td>
+        <td class="mono">tập eval tách riêng</td>
+        <td>mAP v0→v1→v2 + <strong>ΔmAP</strong> 2 nhánh cùng budget K</td>
+      </tr>
+      <tr>
+        <td class="mono">Q4</td>
+        <td><strong>Tái lập được không? Khi có vấn đề thì điều tra ra sao?</strong></td>
+        <td class="mono">git</td>
+        <td>tag + manifest + provenance + state.json</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Nguyên tắc phân tách</div>
+    <p>
+      <strong>Q1 và Q2 đo trên tập gán. Q3 đo trên tập eval tách riêng.</strong>
+      Trộn 2 loại này là nguồn gốc của mọi hiểu lầm — và là lỗi cụ thể của bộ slide do nhóm khác viết:
+      dùng mAP trên tập chưa gán để lập luận về chất lượng nhãn.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>Suy diễn: từ bài toán → 3 trụ cột</h2></div>
+  <p class="sec-lead">
+    Ba trụ cột, mỗi trụ cột có <strong>1 cơ chế riêng</strong>. Cấu trúc thư mục ở Phần 5–6 là
+    <em>hệ quả</em> của 3 trụ cột này — không thiết kế ngược.
+  </p>
+
+  <div class="pipe">
+    <div class="pipe-track">
+      <div class="pipe-node">
+        <div class="pn-idx">TRỤ CỘT 1</div>
+        <div class="pn-title">Chi phí rẻ hơn</div>
+        <div class="pn-sub">prelabel + đo paired</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="pn-idx">TRỤ CỘT 2</div>
+        <div class="pn-title">Nhãn cuối đúng</div>
+        <div class="pn-sub">rule 100% + gold 200 + CI + provenance</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node">
+        <div class="pn-idx">TRỤ CỘT 3</div>
+        <div class="pn-title">Vòng lặp có ích</div>
+        <div class="pn-sub">2 nhánh cùng budget K</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node hi">
+        <div class="pn-idx">TRỤ CỘT 4</div>
+        <div class="pn-title">Tái lập &amp; điều tra</div>
+        <div class="pn-sub">git tag + manifest + provenance</div>
+      </div>
+    </div>
+    <div class="loop-note">
+      <span class="ic">↻</span>
+      <span><b>Không có trụ cột nào đứng một mình.</b> Trụ cột 1 cần trụ cột 2 làm đối chứng (giảm thời gian nhưng nhãn tệ thì vô nghĩa);
+      trụ cột 3 cần trụ cột 1 (hard case mà không tiết kiệm chi phí thì không có ý nghĩa vận hành).</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card blue-l">
+      <h3>Trụ cột 1 — Chi phí</h3>
+      <p><strong>Cơ chế:</strong> prelabel bằng model v<sub>k</sub>, người <em>sửa</em> thay vì <em>vẽ</em>.</p>
+      <p><strong>Đo:</strong> cùng 1 ảnh, cùng 1 người, gán 2 lần (có / không prelabel) → <code>time_saved%</code>.</p>
+      <p class="warnc"><strong>Điều kiện tiên quyết:</strong> phải có <strong>Vòng 0</strong> — prelabel toàn bộ pool bằng v0 (COCO).
+      Nếu không, vòng 1 gán tay thuần → không đo được time saved ở vòng 1 → <strong>50% dữ liệu không dùng để chứng minh chi phí rẻ</strong>.</p>
+    </div>
+    <div class="card green-l">
+      <h3>Trụ cột 2 — Chất lượng nhãn</h3>
+      <p><strong>Cơ chế:</strong> 2 tầng bổ trợ.</p>
+      <ul class="clean green">
+        <li><strong>T1 — rule-based</strong>, phủ <strong>100% box</strong> (kể cả box <em>thiếu</em>, dùng disagreement 2 model)</li>
+        <li><strong>T2 — gold set 200 ảnh</strong> có GT thật, giấu khỏi người gán → bắt lỗi ngữ nghĩa</li>
+        <li><strong>Provenance/box</strong> → biết box nào do model sinh ra, ai đã duyệt</li>
+      </ul>
+    </div>
+    <div class="card violet-l">
+      <h3>Trụ cột 3 — Giá trị vòng lặp</h3>
+      <p><strong>Cơ chế:</strong> so 2 nhánh <strong>cùng budget K</strong> — random vs hard case → <code>ΔmAP</code>.</p>
+      <p class="warnc">mAP v1 &gt; mAP v0 <em>không</em> chứng minh quality gain — vì có thể chỉ do thêm ảnh.
+      Nếu ΔmAP ≤ 0 thì M50 không có giá trị.</p>
+    </div>
+    <div class="card gold-l">
+      <h3>Trụ cột 4 — Tái lập &amp; điều tra</h3>
+      <p><strong>Cơ chế:</strong> 4 loại version, mỗi loại 1 cơ chế riêng (xem Phần 7).</p>
+      <p>Mọi thông tin trạng thái nằm trong <code>manifest.csv</code> + <code>provenance.csv</code> + git tag —
+      không có thông tin nào nằm ở 2 nơi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Mô hình 4 tầng: lô → đợt → job → ảnh</h2></div>
+  <p class="sec-lead">
+    Đây là chỗ dễ hiểu lầm nhất. Gán nhãn có <strong>4 đơn vị lồng nhau</strong>, mỗi tầng do một chủ thể quyết định.
+  </p>
+
+  <div class="layers">
+    <div class="layer l1">
+      <div class="l-name">LÔ (delivery)<span class="l-tag">công ty đưa</span></div>
+      <div class="l-desc">"Tuần này công ty đưa tập <b>10.000 ảnh</b> để gán nhãn" → đây là <b>1 lô</b>. Tuần sau "15.000 ảnh khác" → lô #2. Mỗi lô có deadline, ngân sách, báo cáo riêng.</div>
+    </div>
+    <div class="layer l2 layer-indent">
+      <div class="l-name">ĐỢT (round)<span class="l-tag">nhóm tự chia</span></div>
+      <div class="l-desc">1 vòng của chu trình. Day19: <b>20.000 frame → 10 đợt × 2.000 frame, chạy gối đầu nhau</b>. Mỗi đợt có 1 bộ model riêng và 1 lần retrain.</div>
+    </div>
+    <div class="layer l3 layer-indent">
+      <div class="l-name">JOB (CVAT)<span class="l-tag">1 người gán</span></div>
+      <div class="l-desc">Day19: <b>10 job × 100 frame</b>. Đây là đơn vị công việc <b>AND</b> đơn vị cổng QC — lô QC fail chỉ rework lô đó, không đụng lô khác.</div>
+    </div>
+    <div class="layer l4 layer-indent">
+      <div class="l-name">ẢNH<span class="l-tag">đơn vị gán</span></div>
+      <div class="l-desc">1 ảnh. Gán đúng 1 lần trong suốt vòng đời (trừ khi QC fail → rework lô đó).</div>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Quy tắc phân biệt</div>
+    <p>
+      <strong>Lô</strong> = đơn vị nghiệp vụ lớn nhất (có deadline, ngân sách) ·
+      <strong>Đợt</strong> = 1 vòng của chu trình (có 1 bộ model) ·
+      <strong>Job</strong> = đơn vị công việc + cổng QC (có 1 người phụ trách) ·
+      <strong>Ảnh</strong> = đơn vị gán.
+      <br><br>
+      <strong>Không được gộp tiền tố vòng vào tên job/lô.</strong> Vòng là <em>thuộc tính</em> ghi trong file metadata
+      (<code>batch.json</code>), không phải tên thư mục — vì cùng 1 job có thể chứa ảnh từ nhiều vòng nếu cần tái gán.
+    </p>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Tầng</th><th>Ai quyết định</th><th>Quy mô demo</th><th>Quy mô thật (20k)</th><th>Đặt trong thư mục</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lô</strong></td><td>Công ty / khách hàng</td><td class="mono">1 lô</td><td class="mono">nhiều lô</td><td class="mono">dataset/incoming/lot_XXX/</td></tr>
+      <tr><td><strong>Đợt</strong></td><td>Nhóm (N1)</td><td class="mono">2 đợt</td><td class="mono">10 đợt</td><td class="mono">lots/lot_XXX/rounds/dN/</td></tr>
+      <tr><td><strong>Job</strong></td><td>N1 chia trong CVAT</td><td class="mono">10 job × 100</td><td class="mono">200 job</td><td class="mono">rounds/dN/jobs/</td></tr>
+      <tr><td><strong>Ảnh</strong></td><td>—</td><td class="mono">500 + 500</td><td class="mono">20.000</td><td class="mono">pool/images/</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Chu trình 7 bước (S0–S6)</h2></div>
+  <p class="sec-lead">
+    Mỗi bước <strong>ghi ra file cụ thể</strong> và <strong>đọc từ file cụ thể</strong>.
+    Đó là cách cấu trúc sinh ra từ chu trình, chứ không phải ngược lại.
+  </p>
+
+  <div class="pipe">
+    <div class="pipe-track">
+      <div class="pipe-node"><div class="pn-idx">S0</div><div class="pn-title">Ingest</div><div class="pn-sub">raw + manifest</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">S1</div><div class="pn-title">Tách eval + chọn mẫu</div><div class="pn-sub">split.json · picks</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">S2</div><div class="pn-title">Pre-label</div><div class="pn-sub">scores.csv → CVAT</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node"><div class="pn-idx">S3</div><div class="pn-title">Gán tay</div><div class="pn-sub">annot_time · labels_raw</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node hi"><div class="pn-idx">S4</div><div class="pn-title">QC GATE</div><div class="pn-sub">qc · gold · agreement</div></div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-node ok"><div class="pn-idx">S5</div><div class="pn-title">Release + Train</div><div class="pn-sub">releases/ · versions/</div></div>
+      <div class="pipe-arrow">↻</div>
+      <div class="pipe-node"><div class="pn-idx">S6</div><div class="pn-title">Chọn hard case</div><div class="pn-sub">rankings · picks</div></div>
+    </div>
+    <div class="loop-note">
+      <span class="ic">⚠</span>
+      <span><b>S4 là cổng chặn.</b> Qua được mới được tạo <code>releases/</code> và mới train được.
+      Đó là lý do tồn tại <strong>2 vùng nhãn</strong>: <code>labels_raw/</code> (người vẽ ra, chưa tin) và
+      <code>releases/*/labels/</code> (đã qua QC, được phép train).</span>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Bước</th><th>Đọc từ</th><th>Ghi ra</th><th>Cổng chặn / quyết định</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">S0</td><td class="mono">dataset/incoming/lot_XXX/images</td><td class="mono">dataset/metadata/data_manifest.csv · class_distribution.csv</td><td>—</td></tr>
+      <tr><td class="mono">S1</td><td class="mono">shared/metadata/split.json · pool/</td><td class="mono">shared/eval/ · shared/metadata/exclude.json · rounds/dN/picks/</td><td>—</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">versions/vN/ · rounds/dN/picks/</td><td class="mono">02_auto_labeling/prelabel/vN/scores.csv → CVAT task</td><td>—</td></tr>
+      <tr><td class="mono">S3</td><td class="mono">CVAT task (có pre-label)</td><td class="mono">rounds/dN/labels_raw/ · logs/annot_time.csv</td><td>—</td></tr>
+      <tr><td class="mono">S4</td><td class="mono">labels_raw/ · shared/gold/labels/</td><td class="mono">logs/qc_report.csv · gold_result.csv · agreement.json</td><td class="warnc"><strong>Release / Rework / Hold</strong></td></tr>
+      <tr><td class="mono">S5</td><td class="mono">labels_raw/ (QC pass)</td><td class="mono">lots/lot_XXX/releases/vN/ · versions/ · metrics/</td><td>git commit + tag</td></tr>
+      <tr><td class="mono">S6</td><td class="mono">pool/ + releases/*/manifest.csv + exclude.json</td><td class="mono">05_active_learning/rankings/ · rounds/dN+1/picks/ · pipeline/state.json</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Cấu trúc code — 1 repo</h2></div>
+  <p class="sec-lead">
+    Một repo duy nhất, 5 thư mục đánh số theo <strong>5 vai trò</strong> trong nhóm, mỗi chặt có
+    <code>report.md</code> riêng để phân việc không dồn về cuối.
+  </p>
+
+  <div class="tree">
+<pre><code><span class="f">HITL-Active-Learning-Lab/</span>                    <span class="c">← GitHub, 5 người cùng push</span>
+├── README.md                    <span class="c">← cửa: bài toán + bảng kết quả + lệnh chạy</span>
+├── config.yaml                  <span class="c">← 1 nguồn tham số cho TOÀN HỆ (kể cả danh sách lô)</span>
+├── Makefile                     <span class="c">← make setup / make demo / make test</span>
+├── requirements.txt
+├── .gitignore                   <span class="c">← ảnh + file tạo lại được</span>
+│
+├── <span class="f">dataset/</span>                            <span class="c">════════ DỮ LIỆU (Phần 6) ════════</span>
+│
+├── <span class="f">01_data_preparation/</span>                  <span class="d">[S0][S1]</span>
+│   └── scripts/{download_bdd.py, make_eval_set.py, chon_mau.py, dedup.py}
+├── <span class="f">02_auto_labeling/</span>                     <span class="d">[S2]</span>
+│   ├── scripts/{prelabel.py, backbones.py}
+│   ├── configs/{yolo11n.yaml, rtdetr_r18.yaml}
+│   ├── guideline/annotation_guideline.md   <span class="c">← 1 trang, cho người gán</span>
+│   ├── prelabel/{v0,v1}/scores.csv         <span class="w">← .gitignore</span>
+│   └── report.md
+├── <span class="f">03_annotation_qc/</span>                     <span class="d">[S3][S4]</span> <span class="w">★ CHI PHÍ + ★ CHẤT LƯỢNG</span>
+│   ├── scripts/{export_cvat.py, qc.py, gold_check.py, agreement.py}
+│   ├── logs/
+│   │   ├── annot_time.csv          <span class="s">⭐ id, annotator, condition, seconds, n_box</span>
+│   │   ├── qc_report.csv           <span class="s">⭐ lô, lỗi rule, verdict</span>
+│   │   ├── gold_result.csv         <span class="s">⭐ ảnh gold, lỗi, origin của box lỗi</span>
+│   │   ├── box_provenance_audit.csv <span class="s">⭐ box sai ở ảnh gold + origin</span>
+│   │   └── agreement.json          <span class="s">kappa giữa 2 người</span>
+│   └── report.md
+├── <span class="f">04_model_training/</span>                    <span class="d">[S5]</span>
+│   ├── scripts/{train.py, evaluate.py, compare_branches.py}
+│   └── report.md
+├── <span class="f">05_active_learning/</span>                   <span class="d">[S6]</span> <span class="w">★ GIÁ TRỊ VÒNG LẶP</span>
+│   ├── scripts/{score.py, disagreement.py, rank.py, pick_hardcase.py}
+│   ├── rankings/{scores_top.csv, picked.txt}   <span class="c">picked.txt có LÝ DO chọn</span>
+│   └── report.md
+│
+├── <span class="f">pipeline/</span>
+│   ├── run_pipeline.py            <span class="c">← entrypoint: --lot lot_XXX</span>
+│   ├── stages/{s0,s1,s2,s3,s4,s5,s6}.py
+│   └── state.json                 <span class="c">← bộ nhớ chu trình (vị trí hiện tại)</span>
+├── <span class="f">versions/{v0,v1,v2}/</span>      <span class="c">← checkpoint + train_meta.yaml + metrics.json</span>
+├── <span class="f">metrics/</span>                   <span class="w">★ TỔNG HỢP — báo cáo kéo từ đây</span>
+│   ├── summary.json
+│   ├── annot_time_summary.csv     <span class="s">⭐ time_saved %, cost/frame, ngoại suy 20k</span>
+│   ├── label_quality.csv          <span class="s">⭐ rule 100%, gold err, CI95, verdict</span>
+│   ├── prelabel_quality.csv       <span class="s">⭐ P/R/mAP của prelabel so với GT</span>
+│   ├── eval_results.csv           <span class="s">⭐ mAP v0/v1/v2 trên 150 ảnh</span>
+│   └── hardcase_yield.csv         <span class="s">⭐ ΔmAP hard case vs random</span>
+├── <span class="f">tests/</span>{test_no_leakage.py, test_qc.py, test_dedup.py}
+├── <span class="f">dashboard/</span>index.html
+└── <span class="f">reports/</span>{final_report.md, slides/index.html}</code></pre>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">3 luật sinh cấu trúc — không có ngoại lệ</h3>
+
+  <div class="grid3">
+    <div class="card blue-l">
+      <h3>R1 — Vị trí do dữ liệu quyết định</h3>
+      <p>File mô tả dataset nằm <strong>cạnh dataset</strong>, không nằm trong thư mục của người tạo ra nó.</p>
+      <p class="mono" style="font-size:12.5px">→ <code>dataset/metadata/</code><br>không phải <code>01_data_preparation/metadata/</code></p>
+    </div>
+    <div class="card violet-l">
+      <h3>R2 — Sinh ở đâu, đọc ở đó</h3>
+      <p>Không file nào được ghi ở <strong>2 nơi</strong>. Đây là điều làm hệ thống <em>chặt</em> thay vì <em>lợ lợ</em>.</p>
+      <p class="mono" style="font-size:12.5px">→ <code>metrics/</code> tổng hợp<br>không có <code>04_model_training/metrics/</code></p>
+    </div>
+    <div class="card green-l">
+      <h3>R3 — Tạo lại được vs không</h3>
+      <p><strong>Tạo lại được</strong> → không commit (ảnh, prelabel, weights).<br>
+      <strong>Không tạo lại được</strong> (chỉ con người làm được) → phải commit (nhãn, manifest, GT gold).</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Hệ quả trực tiếp của R1–R3</div>
+    <p>
+      Bỏ <code>dataset/train_seed/</code> (manifest đã có <code>source_path</code>) ·
+      Bỏ <code>dataset/val/</code> (không tune ⇒ không cần val ⇒ không có chỗ nào bị "dùng để quyết định" ⇒ không rò rỉ) ·
+      Bỏ <code>04_model_training/metrics/</code> (theo R2) ·
+      Bỏ <code>01_.../metadata/</code> (theo R1).
+    </p>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Cấu trúc dữ liệu — đa lô</h2></div>
+  <p class="sec-lead">
+    Dữ liệu chia làm <strong>2 lớp vật lý</strong>: ảnh nằm trên server (không lên git),
+    phần text (manifest, nhãn, số đo) nằm trong repo.
+  </p>
+
+  <div class="callout violet">
+    <div class="co-label">2 lớp vật lý</div>
+    <p>
+      <strong>GitHub</strong> — code + file text (manifest, nhãn, CSV) ·
+      <strong>Server</strong> <code>/data/M50/</code> — ảnh (40GB+), không lên git.
+      <code>config.yaml</code> trỏ đường dẫn giữa 2 nơi.
+    </p>
+  </div>
+
+  <div class="tree">
+<pre><code><span class="f">dataset/</span>                                     <span class="c">══ SERVER — ảnh + file text ══</span>
+│
+├── <span class="f">incoming/</span>                              <span class="c">← CÔNG TY ĐẶT ẢNH VÀO (ngoài git)</span>
+│   ├── lot_001/images/
+│   └── lot_002/images/
+│
+├── <span class="f">shared/</span>                                 <span class="s">★ DÙNG CHUNG — TÁI SỬ DỤNG GIỮA CÁC LÔ</span>
+│   ├── eval/                            <span class="d">[S1]</span> 150 ảnh đánh giá — ĐÓNG BĂNG
+│   │   ├── images/                      <span class="w">.gitignore</span>
+│   │   ├── labels/                      <span class="s">✅ commit</span>  GT 150 ảnh
+│   │   └── eval_manifest.csv            <span class="s">✅ commit</span>  id, nguồn, seed
+│   ├── gold/                            <span class="d">[S4]</span> 200 ảnh có GT thật — GIẤU khỏi người gán
+│   │   ├── images/                      <span class="w">.gitignore</span>
+│   │   ├── labels/                      <span class="s">✅ commit</span>  = đáp án để kiểm chứng
+│   │   └── gold_manifest.csv            <span class="s">✅ commit</span>  id, class mix, excluded
+│   └── metadata/
+│       ├── split.json                   <span class="s">✅ ĐÓNG BĂNG</span>  id → eval/pool/gold
+│       ├── exclude.json                 <span class="s">✅ CHỐT RÒ RỈ</span>  id KHÔNG được gán
+│       └── data_manifest.csv            <span class="s">✅</span>  id → path, has_gt, lot
+│
+├── <span class="f">lots/</span>                                   <span class="c">══ OUTPUT RIÊNG TỪNG LÔ ══</span>
+│   ├── lot_001/
+│   │   ├── pool/images/                 <span class="w">.gitignore</span>  ảnh chưa gán của lô này
+│   │   ├── rounds/
+│   │   │   ├── d1/
+│   │   │   │   ├── picks.csv            <span class="s">✅</span>  ảnh đã chọn + lý do
+│   │   │   │   ├── jobs.csv             <span class="s">✅</span>  chia job × 100 frame
+│   │   │   │   ├── labels_raw/          <span class="s">✅</span>  nhãn thô (CHƯA QC)
+│   │   │   │   ├── status.json          <span class="s">✅</span>  assigned→qc_pass|qc_fail|hold
+│   │   │   │   └── batch.json           <span class="s">✅</span>  round, prelabel_model, assignee, gold_ids
+│   │   │   └── d2/ { ... }
+│   │   ├── releases/                    <span class="d">[S5]</span> ★ VERSION NỘI DUNG CỦA LÔ
+│   │   │   └── v1/
+│   │   │       ├── labels/*.txt         <span class="s">✅</span>  nhãn sau QC
+│   │   │       ├── provenance.csv       <span class="s">✅</span>  1 dòng / BOX
+│   │   │       ├── manifest.csv         <span class="s">✅</span>  1 dòng / ẢNH
+│   │   │       └── RELEASE_NOTES.md
+│   │   ├── logs/                        <span class="c">→ symlink hoặc copy từ 03_annotation_qc/logs/</span>
+│   │   └── metrics/
+│   └── lot_002/ { ... }
+│
+└── <span class="f">versions/{v1,v2}/</span>          <span class="d">[S5]</span> ★ MODEL DÙNG CHUNG — train trên tích luỹ MỌI lô</code></pre>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Vì sao <code>shared/eval</code> và <code>shared/gold</code> phải dùng chung</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Quyết định</th><th>Nếu mỗi lô tạo eval riêng</th><th>Nếu dùng chung (chọn)</th></tr></thead>
+    <tbody>
+      <tr><td>So sánh giữa các lô</td><td class="bad">❌ mAP lô 1 vs lô 2 không cùng đo</td><td class="good">✅ cùng 150 ảnh → so sánh được</td></tr>
+      <tr><td>Model dùng chung</td><td class="bad">⚠️ rò rỉ xuyên lô (lô 2 có thể gán ảnh eval của lô 1)</td><td class="good">✅ chặn 1 chỗ</td></tr>
+      <tr><td>Chi phí setup</td><td class="bad">× số lô</td><td class="good">1 lần</td></tr>
+      <tr><td>Gold set đo lỗi</td><td class="bad">⚠️ mỗi lô một bộ → không gộp được CI</td><td class="good">✅ 200 ảnh, gộp CI qua mọi lô</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Quy tắc nhất quán về version giữa nhiều lô</div>
+    <p>
+      Version <strong>nội dung dữ liệu</strong> là <strong>theo lô</strong> (<code>lots/lot_XXX/releases/v1/</code>) ·
+      version <strong>model</strong> là <strong>toàn cục</strong> (<code>versions/vN/</code>, train trên tích luỹ mọi lô).
+      <br><br>
+      <em>Tích luỹ qua lô = tích luỹ qua vòng.</em> Đó là cách M50 mang giá trị từ lô này sang lô sau.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Quy tắc commit — tránh xung đột khi 5 người làm song song</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>File</th><th>Ai ghi</th><th>Xung đột git?</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">rounds/dN/labels_raw/*</td><td class="mono">người gán</td><td class="good">❌ không</td><td>file riêng của từng job</td></tr>
+      <tr><td class="mono">rounds/dN/status.json</td><td class="mono">1 người</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
+      <tr><td class="mono">rounds/dN/batch.json</td><td class="mono">N1</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
+      <tr><td class="mono">releases/vN/manifest.csv</td><td class="mono"><strong>N4 (1 người)</strong></td><td class="good">❌ không</td><td>file dùng chung → 1 người ghi</td></tr>
+      <tr><td class="mono">shared/metadata/split.json</td><td class="mono"><strong>N1 (1 người)</strong></td><td class="good">❌ không</td><td>đóng băng, không ai sửa</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <div class="co-label">Quy tắc</div>
+    <p><strong>File dùng chung luôn có đúng 1 người ghi.</strong> Đó là cách tránh conflict mà không cần branch — và nó khớp với bản chất công việc (QC do 1 bộ phận lo, split do 1 người chốt).</p>
+  </div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Quản lý version — 4 loại</h2></div>
+  <p class="sec-lead">
+    "dataset versioned" trong đề bài không phải 1 thứ mà là <strong>4 thứ</strong>, mỗi thứ trả lời 1 câu hỏi khác nhau.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Loại version</th><th>Version cái gì</th><th>Cơ chế</th><th>Trả lời câu hỏi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Nội dung dữ liệu</strong></td><td class="mono">lots/lot_XXX/releases/vN/</td><td>thư mục + git tag <code>rN-data</code></td><td>"đợt này dùng đúng bộ ảnh này"</td></tr>
+      <tr><td><strong>Mô hình</strong></td><td class="mono">versions/vN/</td><td>thư mục + <code>train_meta.yaml</code></td><td>"v1 train trên dataset nào, seed mấy"</td></tr>
+      <tr><td><strong>Roster ảnh</strong></td><td class="mono">rounds/dN/picks.csv</td><td>CSV kèm lý do chọn</td><td>"đợt này gán ảnh nào, vì lý do gì"</td></tr>
+      <tr><td><strong>Tập eval</strong></td><td class="mono">shared/metadata/split.json</td><td><strong>đóng băng</strong>, seed=42</td><td>"mọi model đều đo trên cùng 150 ảnh"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Version lưu gì — câu hỏi hay bị hiểu sai</div>
+    <p>
+      <strong>Version lưu NHIÃN + MANIFEST, không lưu ẢNH.</strong>
+      Ảnh giống nhau mọi đợt (cùng file gốc), chỉ nhãn thay đổi → copy ảnh là lãng phí.
+      <br><br>
+      Nhãn thì rẻ: 1 ảnh ≈ 60 bytes → 20k ảnh ≈ 1.2 MB → cả 3 version ≈ 4 MB.
+      <strong>4 MB để có reproducibility là cực rẻ.</strong>
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">2 lớp version nội dung</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th></th><th>Lớp 1 — <code>releases/vN/</code></th><th>Lớp 2 — <code>snapshots/vN/</code></th></tr></thead>
+    <tbody>
+      <tr><td><strong>Chứa gì</strong></td><td>nhãn ảnh <strong>gán lần đầu</strong> ở đợt N</td><td><strong>toàn bộ</strong> nhãn sau đợt N (= hợp tất cả lô trước đó)</td></tr>
+      <tr><td><strong>Dung lượng</strong></td><td>đợt 2 = chỉ 250 ảnh</td><td>v2 = 750 ảnh</td></tr>
+      <tr><td><strong>Dùng để</strong></td><td><strong>truy vết</strong>: ai gán, đợt nào, QC ra sao</td><td><strong>tái lập</strong>: train lại model vN → ra kết quả y hệt</td></tr>
+      <tr><td><strong>Câu hỏi</strong></td><td>"Ảnh X ai gán, ở đâu?"</td><td>"Train lại v2 thì dùng đúng dataset nào?"</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Thực tế demo</div>
+    <p>
+      Với 2 đợt, <code>r1 ∪ r2</code> chính là dataset của v2 → <strong>có thể bỏ lớp 2</strong> và suy ra bằng phép hợp.
+      Lớp 2 chỉ cần khi số đợt nhiều, hoặc cần snapshot bất biến theo từng model.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Manifest — truy vết 1 ảnh</h3>
+<pre><code>image_id,lot,round,job_id,annotator,reviewer,annot_time_s,n_boxes,
+prelabel_version,qc_verdict,gold_check,raw_label_path,final_label_path,labeled_at
+<span class="c">bdd_00001.jpg,lot_001,d1,j01,N1,N4,42.3,7,v0,PASS,PASS,</span>
+<span class="c">  rounds/d1/labels_raw/bdd_00001.txt, releases/v1/labels/bdd_00001.txt,2026-12-08T09:12:00</span></code></pre>
+
+  <div class="callout">
+    <div class="co-label">Đọc 5 khóa theo yêu cầu Day19</div>
+    <p>
+      Day19 cảnh báo: <em>"Mất đường cơ sở so sánh… Khắc phục: Ghi nhận rõ số phiên bản nhãn cho từng lô."</em>
+      → Manifest phải ghi đủ: <strong>lô nào · đợt nào · job nào · model version nào sinh pre-label · ai gán · ai duyệt · QC pass/fail.</strong>
+      Bảy trường, một dòng, một câu trả lời.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Provenance — truy vết 1 BOX</h3>
+  <p class="sec-lead">
+    Nhãn cuối có <strong>3 nguồn gốc</strong>, và một nguồn gốc là <em>điểm mấu chốt</em> mà QC rule-based không bắt được.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Mã</th><th>Nguồn</th><th>Ai chịu trách nhiệm</th><th>Rủi ro</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">H</td><td>người vẽ tay</td><td>người</td><td class="good">thấp</td></tr>
+      <tr><td class="mono">A</td><td>model đoán, người <strong>giữ nguyên</strong></td><td class="warnc"><strong>⚠️ model</strong></td><td class="bad"><strong>cao</strong></td></tr>
+      <tr><td class="mono">E</td><td>model đoán, người sửa</td><td>người</td><td class="good">thấp</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+<pre><code>image_id,box_idx,class_name,origin,action,prelabel_model,prelabel_conf,edited_by,edit_time_s
+<span class="c">bdd_00777,0,car,prelabel,accepted,v1,0.91,N3,</span>       <span class="c">← A: người duyệt, model sai thì lọt</span>
+<span class="c">bdd_00777,1,person,prelabel,accepted,v1,0.62,N3,</span>
+<span class="c">bdd_00777,2,rider,prelabel,edited,v1,0.44,N3,8.2</span>  <span class="c">← E: người đã sửa</span>
+<span class="c">bdd_00777,3,train,human,drawn,,,N3,11.5</span>            <span class="c">← H: người vẽ tay</span></code></pre>
+
+  <div class="callout warn">
+    <div class="co-label">Tại sao loại A là điểm mấu chốt</div>
+    <p>
+      Rule-based <strong>không bắt được</strong> A (box trông đúng, đúng vị trí, đúng class → không vi phạm rule nào).
+      Người gán <strong>không hề để ý</strong> vì nó đẹp. Chỉ <strong>gold set</strong> — có đáp án thật để so — mới phát hiện được.
+      <br><br>
+      → Đây là lý do <strong>gold set không phải để kiểm tra "người có cẩn thận không", mà để kiểm tra "prelabel có đáng tin không".</strong>
+    </p>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Cách lấy provenance gần như miễn phí</div>
+    <p>
+      Dùng <strong>attribute của CVAT trên shape</strong> (<code>origin</code>, <code>action</code>) → export XML có sẵn → parse ra CSV.
+      Người gán đã phải click vào box rồi → <strong>không tốn công thêm</strong>.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 8 ============ -->
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Chứng minh — chi phí rẻ</h2></div>
+  <p class="sec-lead">Đây là trụ cột 1. Bằng chứng phải đến từ <strong>tập gán</strong>, đo <strong>paired</strong>.</p>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Vòng 0 — điều kiện tiên quyết</h3>
+
+  <div class="callout warn">
+    <div class="co-label">Bẫy lớn nhất nếu thiếu Vòng 0</div>
+    <p>
+      Vòng 1 dùng v0 (COCO) để prelabel <strong>toàn bộ pool</strong>. Nhờ vậy <strong>vòng 1 cũng có prelabel</strong>
+      → chỉ số tiết kiệm thời gian đo được <strong>ngay từ vòng 1</strong>.
+      <br><br>
+      Nếu không có Vòng 0: vòng 1 gán tay thuần → không đo được time saved ở vòng 1 →
+      <strong>50% dữ liệu không dùng để chứng minh chi phí rẻ</strong>.
+      Vòng 0 chỉ cần <strong>1 lần inference</strong> trên 60k ảnh (vài giờ GPU) — rẻ hơn nhiều so với mất 50% bằng chứng.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Cách đo — phải paired</h3>
+
+<pre><code><span class="c"># Cùng 1 ảnh, cùng 1 người, gán 2 lần:</span>
+  (a) <span class="k">không</span> prelabel  → bắt giờ từng frame
+  (b) <span class="k">có</span>    prelabel  → bắt giờ từng frame
+
+time_saved% = (mean_a − mean_b) / mean_a
+<span class="c"># Đồng thời đếm số box phải sửa: n_boxes_prelabel vs n_boxes_final</span></code></pre>
+
+  <div class="callout red">
+    <div class="co-label">Điều kiện tiên quyết của phép đo</div>
+    <p>
+      File log <strong>bắt buộc</strong> có 2 cột <code>annotator</code> và <code>condition</code>.
+      Thiếu 2 cột này → con số vô nghĩa vì không biết ai gán, gán ở điều kiện nào.
+      <br><br>
+      Đây chính là lỗi của bộ slide nhóm khác: <em>đo 10 người trên 10 ảnh khác nhau</em> thay vì <em>cùng ảnh, cùng người</em>.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Chứng minh bằng đường cong, không bằng 1 số</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th></th><th>Vòng 0</th><th>Vòng 1</th><th>Vòng 2</th></tr></thead>
+    <tbody>
+      <tr><td>Model prelabel</td><td class="mono">v0 (COCO)</td><td class="mono">v1</td><td class="mono">v2</td></tr>
+      <tr><td>Giây/frame (dự kiến)</td><td class="mono">—</td><td class="mono">~28s</td><td class="mono">~20s</td></tr>
+      <tr><td>Box phải sửa/frame</td><td class="mono">—</td><td class="mono">~2</td><td class="mono">~1</td></tr>
+      <tr><td><strong>So với baseline 45s</strong></td><td class="mono">—</td><td class="good"><strong>−38%</strong></td><td class="good"><strong>−56%</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="proof">
+    <div class="pf-head">Ngoại suy lên 20k — con số giám khảo quan tâm</div>
+    <div class="pf-row"><span class="pf-k">Baseline</span><span class="pf-v">20 000 × 45s = <span class="n">250 giờ</span></span></div>
+    <div class="pf-row"><span class="pf-k">M50</span><span class="pf-v">20 000 × 22s ≈ <span class="n">122 giờ</span></span></div>
+    <div class="pf-row"><span class="pf-k">Tiết kiệm</span><span class="pf-v"><b>≈ 128 giờ ≈ 16 người-ngày</b> — và con số này chỉ đúng nếu có Vòng 0.</span></div>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Cần chứng minh</th><th>File sinh ra</th><th>Con số</th></tr></thead>
+    <tbody>
+      <tr><td>Chi phí giảm</td><td class="mono">03_annotation_qc/logs/annot_time.csv → metrics/annot_time_summary.csv</td><td class="good"><code>time_saved%</code> = 38% / 56%</td></tr>
+      <tr><td>Số box phải sửa giảm</td><td class="mono">cùng file</td><td><code>n_boxes_prelabel</code> vs <code>n_boxes_final</code></td></tr>
+      <tr><td>Ngoại suy 20k</td><td class="mono">metrics/annot_time_summary.csv + config.yaml</td><td class="good">128 giờ ≈ 16 người-ngày</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Bẫy khi gộp nhiều lô / nhiều job</div>
+    <p>
+      Phải gộp <strong>theo số ảnh</strong>, không trung bình theo job:
+      <code>time_saved% = (tổng giây_no_pre − tổng giây_pre) / tổng giây_no_pre</code>.
+      Trung bình theo job sẽ méo nếu các job có số ảnh khác nhau.
+      Tương tự, <code>gold_error_rate</code> = tổng lỗi / tổng ảnh gold, không trung bình các lô.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 9 ============ -->
+<section id="s9">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Chứng minh — chất lượng không tụt</h2></div>
+  <p class="sec-lead">Đây là trụ cột 2, và là phần <strong>khó nhất</strong> — vì nhãn cuối có nguồn gốc từ cả model lẫn con người.</p>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">2 tầng bằng chứng trên tập gán</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Tầng</th><th>Cơ chế</th><th>Phủ</th><th>Bắt được lỗi gì</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>T1</strong></td>
+        <td>Rule-based (box ngoài ảnh, quá nhỏ, trùng, thiếu attr) + <strong>check box THIẾU bằng disagreement 2 model</strong></td>
+        <td class="good"><strong>100% box</strong></td>
+        <td>lỗi hình thức, vật thể bị bỏ sót</td>
+      </tr>
+      <tr>
+        <td><strong>T2</strong></td>
+        <td><strong>Gold set 200 ảnh có GT thật</strong>, giấu khỏi người gán, trộn vào mọi lô</td>
+        <td>thống kê, đủ mẫu</td>
+        <td>sai class, sai vị trí, <strong>lỗi do prelabel sai mà người duyệt mặc định</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Chứng minh phần auto-label đúng — 3 tầng</h3>
+  <p class="sec-lead">
+    Câu hỏi riêng: <em>"Lấy gì để chứng minh phần được auto-label là đúng?"</em>
+    Prelabel không bao giờ được coi là "đúng" — nó là <strong>đề xuất</strong>. Vậy nên "đúng" phải được chứng minh ở 3 tầng riêng biệt.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Tầng</th><th>File</th><th>Đo gì</th><th>Trả lời câu hỏi nào</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td class="mono">metrics/prelabel_quality.csv</td>
+        <td>P / R / mAP của <strong>chính prelabel</strong> so với GT trên 200 ảnh gold (không qua con người)</td>
+        <td>"prelabel có chính xác không?"</td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td class="mono">releases/vN/provenance.csv</td>
+        <td><code>accept rate</code> = tỉ lệ box prelabel được giữ nguyên trên dữ liệu thật</td>
+        <td>"con người chấp nhận bao nhiêu prelabel?"</td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td class="mono">logs/box_provenance_audit.csv</td>
+        <td>đếm & phân loại lỗi ở ảnh gold <strong>theo nguồn gốc</strong> (prelabel vs human)</td>
+        <td>"có lỗi nào lọt qua con người không?"</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Tầng 3 là bằng chứng mạnh nhất</div>
+    <p>
+      Nó chứng minh điều mà 2 tầng kia không chứng minh được:
+      <em>"Có 2 box sai trong ảnh gold. Cả 2 đều do prelabel sinh ra và được người gán giữ nguyên — tức là con người đã duyệt mà vẫn không phát hiện."</em>
+      Đây là lập luận dựa trên <strong>đáp án thật</strong>, không dựa trên niềm tin của con người.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Sửa lỗi "5% gold set không đủ"</h3>
+  <p class="sec-lead">
+    Day19 nói <em>"Trộn 5% dữ liệu chuẩn (gold standard), ngưỡng lỗi cho phép là 2%"</em>.
+    Nhưng 5% của một lô 500 ảnh = 25 ảnh — và 25 ảnh <strong>không thể</strong> chứng minh được ngưỡng 2%.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Số ảnh gold</th><th>0 lỗi → lỗi thực ≤</th><th>1 lỗi → lỗi thực ≤</th><th>Đạt ngưỡng 2%?</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">25 <span class="warnc">(5% của 500)</span></td><td class="bad">12%</td><td class="bad">14%</td><td class="bad">❌ không</td></tr>
+      <tr><td class="mono">100</td><td class="bad">3%</td><td class="bad">4%</td><td class="bad">❌ không</td></tr>
+      <tr><td class="mono"><strong>200</strong></td><td class="good"><strong>1.5%</strong></td><td class="good">2.5%</td><td class="good">✅ có</td></tr>
+      <tr><td class="mono">400</td><td class="good">0.75%</td><td class="good">1.4%</td><td class="good">✅ dư</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout violet">
+    <div class="co-label">Chốt — gold set cố định 200 ảnh</div>
+    <p>
+      Quy tắc 3 (95% upper bound khi 0 lỗi): <code>upper ≈ 3/n</code>.
+      <br><br>
+      • Lấy từ <code>labeled/</code> — chỉ nơi có GT sẵn (ảnh từ <code>unlabeled/</code> không có GT)
+      • <strong>Cân bằng class</strong> theo phân phối lô đang gán (nếu không, gold toàn ảnh dễ → lỗi ở class hiếm không bị đo)
+      • <strong>Loại khỏi release</strong> (không vào train) → đo được lỗi ở cả ảnh không prelabel (v1) lẫn có prelabel (v2+)
+      • Trộn 10–20% vào mỗi lô (đủ số mẫu mỗi lô)
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Cam kết trung thực — không tuyên bố tuyệt đối</h3>
+
+  <div class="callout green">
+    <div class="co-label">Cách trả lời "chứng minh nhãn đúng" một cách khoa học</div>
+    <p>
+      Không ai chứng minh được "0 lỗi" bằng lấy mẫu — và giám khảo giỏi biết điều đó.
+      Nhưng câu này thì <strong>kiểm chứng được</strong>:
+      <br><br>
+      <em>"Trong 4.890 box của release r2, với 95% tin cậy, <strong>sai không quá 24 box</strong>."</em>
+    </p>
+  </div>
+
+<pre><code><span class="c"># metrics/label_quality.csv</span>
+release,n_images,n_boxes,rule_checked,rule_errors,rule_pass_rate,
+gold_n,gold_errors,gold_error_rate,ci95_upper,threshold,verdict,
+boxes_human_drawn,boxes_prelabel_accepted,boxes_prelabel_edited,prelabel_accept_rate,
+expected_errors_total
+<span class="c">r1,500,3142,3142,0,100%,200,1,0.50%,2.5%,2.0%,PASS,3142,0,0,-,16</span>
+<span class="c">r2,750,4890,4890,0,100%,200,0,0.00%,1.5%,2.0%,PASS,210,3210,1470,68.6%,24</span></code></pre>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Bảng "ai bắt được lỗi nào"</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Loại lỗi</th><th>Rule (100% box)</th><th>Gold set</th><th>Ai phát hiện</th></tr></thead>
+    <tbody>
+      <tr><td>Box ngoài ảnh, quá nhỏ, trùng</td><td class="good">✅</td><td class="bad">—</td><td>QC</td></tr>
+      <tr><td>Box <strong>thiếu</strong> (model bỏ sót)</td><td class="good">✅ (disagreement 2 model)</td><td class="bad">—</td><td>QC</td></tr>
+      <tr><td>Sai class (person ↔ rider)</td><td class="bad">❌</td><td class="good">✅</td><td>Gold</td></tr>
+      <tr><td>Box sai vị trí</td><td class="bad">❌</td><td class="good">✅</td><td>Gold</td></tr>
+      <tr><td><strong>Model đoán sai, người duyệt mặc định</strong></td><td class="bad">❌</td><td class="good">✅</td><td>Gold + provenance</td></tr>
+      <tr><td>Người gán cẩu thả</td><td class="bad">❌</td><td class="good">✅</td><td>Gold + agreement</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout red">
+    <div class="co-label">Gold set là tầng DUY NHẤT bắt được 4 lỗi cuối</div>
+    <p>Và tầng đó <strong>tốn ảnh</strong> → phải đủ số mẫu → đó là lý do con số 200 (thay vì 5%) là quyết định thiết kế, không phải tùy ý.</p>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section id="s10">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Chứng minh — vòng lặp có ích</h2></div>
+  <p class="sec-lead">Đây là trụ cột 3, và là chỉ số <strong>quality gain</strong> mà đề bài đòi.</p>
+
+  <div class="callout warn">
+    <div class="co-label">Vì sao "mAP tăng" KHÔNG chứng minh được quality gain</div>
+    <p>
+      mAP v1 &gt; mAP v0 có thể chỉ vì <strong>có thêm 500 ảnh</strong>, không phải vì <strong>chọn đúng ảnh</strong>.
+      → Phải so <strong>2 nhánh cùng budget K</strong>.
+    </p>
+  </div>
+
+<pre><code>A) gán K=250 ảnh <span class="k">NGẪU NHIÊN</span> từ pool → train → mAP_A
+B) gán K=250 ảnh <span class="k">HARD CASE</span>   từ pool → train → mAP_B
+
+<span class="n">ΔmAP = B − A   ← đây mới là "quality gain"</span>
+<span class="c"># Nếu ΔmAP ≤ 0 → M50 không có giá trị. Số này bắt buộc phải có trong báo cáo.</span></code></pre>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Công thức chọn hard case — 3 tín hiệu</h3>
+
+<pre><code>score = w1·uncertainty + w2·disagreement(2 model) + w3·class_freq_inverse
+
+<span class="c">+ Lọc trước: đã gán / near-dup / ảnh rỗng</span>
+<span class="c">+ Quota: top-K theo class → class hiếm (train, rider) không bị bỏ sót</span></code></pre>
+
+  <div class="callout red">
+    <div class="co-label">Lỗi cụ thể của bộ slide nhóm khác</div>
+    <p>
+      Chỉ dùng uncertainty (<code>mean(1 − |2p−1|)</code>) → chọn ảnh model <em>lưỡng lự nhưng đúng</em> → không sửa được lỗi.
+      <br><br>
+      <strong>Độ khó ≠ độ mơ hồ.</strong> Model có thể rất mơ hồ mà vẫn đúng (xe nửa trong bóng, chần chừ rồi vẽ đúng).
+      Có thể rất tự tin mà sai (người trong đêm mưa, conf 0.92). Chỉ <strong>disagreement giữa 2 model</strong> mới bắt được loại sai mà không mơ hồ.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Hai đường cong đi cùng chiều = bằng chứng cuối</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Chỉ số</th><th>v0</th><th>v1</th><th>v2</th><th>Kết luận</th></tr></thead>
+    <tbody>
+      <tr><td><strong>mAP@0.5</strong> (150 ảnh đóng băng)</td><td class="mono">0.581</td><td class="mono">0.618</td><td class="good mono">0.634</td><td class="good">model tốt dần</td></tr>
+      <tr><td><strong>Giây/frame</strong></td><td class="mono">45s</td><td class="mono">28s</td><td class="good mono">20s</td><td class="good">chi phí giảm dần</td></tr>
+      <tr><td><strong>ΔmAP</strong> (hard case − random, K=250)</td><td class="mono">—</td><td class="mono">—</td><td class="good mono">+2.1pt</td><td class="good">vòng lặp có ích</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Bằng chứng tổng hợp</div>
+    <p>
+      <strong>Chi phí đi xuống</strong> (45s → 20s) <strong>trong khi</strong> chất lượng nhãn <strong>đi lên</strong> (mAP 0.581 → 0.634)
+      <strong>và</strong> chất lượng nhãn được <strong>cam kết có kiểm chứng</strong> (CI 95%).
+      Ba đường cong đó cùng đi một chiều — đó là hình hài thuyết phục nhất của M50.
+    </p>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section id="s11">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Điều tra &amp; tái lập</h2></div>
+  <p class="sec-lead">Trả lời Q4 — và là phần giám khảo / mentor hỏi nhiều nhất khi có vấn đề.</p>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Tra cứu 1 ảnh — 6 bước, mỗi bước là 1 file cụ thể</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th style="width:40px">#</th><th>Câu hỏi</th><th>File trả lời</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">1</td><td>Ảnh này ở đâu, thuộc lô nào, GT ở đâu?</td><td class="mono">shared/metadata/data_manifest.csv · shared/metadata/split.json</td></tr>
+      <tr><td class="mono">2</td><td>Ai gán, ai duyệt, đợt nào, job nào, QC ra sao?</td><td class="mono">lots/lot_XXX/releases/vN/manifest.csv</td></tr>
+      <tr><td class="mono">3</td><td>Nhãn thô vs nhãn sau QC khác nhau ở đâu?</td><td class="mono">rounds/dN/labels_raw/ <span class="bad">vs</span> releases/vN/labels/</td></tr>
+      <tr><td class="mono">4</td><td>Lô đó có lỗi gì, gold set ra sao, tốn bao lâu?</td><td class="mono">03_annotation_qc/logs/{qc_report.csv, gold_result.csv, agreement.json, annot_time.csv}</td></tr>
+      <tr><td class="mono">5</td><td><strong>Box nào do model sinh ra?</strong></td><td class="mono">releases/vN/provenance.csv</td></tr>
+      <tr><td class="mono">6</td><td>Giữa đợt 1 và đợt 2, ảnh này có bị đổi nhãn không?</td><td class="mono"><code>git diff r1-data r2-data -- dataset/lots/</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout violet">
+    <div class="co-label">Git là nhật ký không thể sửa</div>
+    <p>
+      Mỗi release = 1 commit + 1 tag → <em>"lúc đó dữ liệu trông thế nào"</em> trả lời bằng
+      <code>git checkout r1-data</code>. Không cần database, không cần backup riêng.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Lịch sử rework của 1 job — đọc bằng git log</h3>
+
+<pre><code>$ git log dataset/lots/lot_001/rounds/d1/jobs/j01/
+  a1b2c3  <span class="c">QC fail: 3 lỗi rule + gold 3.1% → rework</span>
+  d4e5f6  <span class="c">QC pass: 0 lỗi rule, gold 1.2%</span>
+  9f8e7d  <span class="c">gán xong: 100 frames, N1</span></code></pre>
+
+  <div class="callout green">
+    <div class="co-label">Lịch sử rework là miễn phí</div>
+    <p>Không cần bảng riêng — <strong>git log của thư mục job</strong> đã là lịch sử đầy đủ: ai làm, khi nào, fail vì lý do gì, mấy lần.</p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Tái lập — 4 điều kiện</h3>
+
+  <div class="proof">
+    <div class="pf-head">Reproducibility</div>
+    <div class="pf-row"><span class="pf-k">Tham số</span><span class="pf-v"><b><code>config.yaml</code></b> — 1 nguồn sự thật, có <code>seed: 42</code></span></div>
+    <div class="pf-row"><span class="pf-k">Dữ liệu</span><span class="pf-v">git tag <code>rN-data</code> → <code>git checkout rN-data</code> → đúng bộ ảnh + đúng nhãn</span></div>
+    <div class="pf-row"><span class="pf-k">Mô hình</span><span class="pf-v"><code>versions/vN/train_meta.yaml</code> — dataset, seed, hyperparams, mô hình nền</span></div>
+    <div class="pf-row"><span class="pf-k">Môi trường</span><span class="pf-v"><code>environment.yml</code> + <code>requirements.txt</code></span></div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section id="s12">
+  <div class="sec-head"><span class="sec-num">12</span><h2>Vận hành — 1 code, nhiều lô</h2></div>
+  <p class="sec-lead">
+    Nguyên tắc Day19: <em>"Người không làm lại việc máy làm được. Toàn bộ quy trình được đóng gói thành
+    một script tổng (<code>chay_tuan.sh</code>) chạy tự động theo lịch trình."</em>
+  </p>
+
+  <div class="callout violet">
+    <div class="co-label">Nguyên tắc cốt lõi</div>
+    <p>
+      <strong>Code không bao giờ chứa tên lô.</strong> Lô là <strong>entry trong <code>config.yaml</code></strong>;
+      pipeline tự tạo thư mục output riêng cho mỗi lô.
+      <br><br>
+      Thêm lô mới = thêm ~8 dòng YAML, <strong>không viết lại code</strong>.
+    </p>
+  </div>
+
+<pre><code><span class="c"># config.yaml</span>
+default:
+  seed: 42
+  model: {primary: yolo11n, secondary: rtdetr_r18}
+  imgsz: 640
+  batch: 16
+  eval: {n: 150, seed: 42}
+  qc: {gold_set_ratio: 0.10, max_gold_error_rate: 0.02, block_on_any_rule_error: true}
+  scoring: {w1: 0.3, w2: 0.5, w3: 0.2}
+
+<span class="f">lots:</span>
+  - id: lot_001
+    source: /data/M50/dataset/incoming/lot_001/images
+    has_gt: false
+    deadline: 2026-12-20
+    budget_frames: 10000
+    rounds: 5
+    frames_per_round: 2000
+    frames_per_job: 100
+
+  - id: lot_002          <span class="c">← lô sau: KHÔNG đổi code, chỉ thêm entry</span>
+    source: /data/M50/dataset/incoming/lot_002/images
+    has_gt: false
+    deadline: 2027-01-05
+    budget_frames: 15000</code></pre>
+
+<pre><code><span class="c"># Chạy lô nào thì chỉ định lô đó</span>
+./pipeline/run_pipeline.sh --lot lot_001
+./pipeline/run_pipeline.sh --lot lot_002</code></pre>
+
+  <div class="callout green">
+    <div class="co-label">"Một thư mục, một lệnh" — cấu trúc đầu ra tự sinh</div>
+    <p>
+      <code>incoming/lot_001/</code> ← công ty đặt ảnh vào đây → pipeline tự tạo
+      <code>lots/lot_001/</code> với <code>pool/ rounds/ releases/ logs/ metrics/</code>.
+      <br><br>
+      <strong>Mỗi lô có thư mục riêng. Cùng code. Cùng cấu trúc. Không code mới.</strong>
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Lịch trình vận hành — 1 tuần = 1 đợt</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Ngày</th><th>Việc</th><th>Script</th><th>Người theo dõi</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">T2</td><td>Chấm điểm pool + chọn mẫu</td><td class="mono">score.py → pick_hardcase.py</td><td>Trưởng nhóm</td><td class="mono">picks.csv</td></tr>
+      <tr><td class="mono">T3–T4</td><td>Pre-label + người gán trên CVAT</td><td class="mono">prelabel.py → CVAT</td><td>Quản lý</td><td class="mono">labels_raw/ · annot_time.csv</td></tr>
+      <tr><td class="mono">T5</td><td>QC tự động + đối chiếu gold</td><td class="mono">qc.py → gold_check.py</td><td>QC</td><td class="mono">qc_report.csv · <strong>quyết định lô</strong></td></tr>
+      <tr><td class="mono">T6–CN</td><td>Báo cáo 4 chỉ số + retrain</td><td class="mono">train.py → evaluate.py</td><td>Quản lý dự án</td><td class="mono">versions/vN/ · metrics/</td></tr>
+      <tr><td class="mono">T2 tuần sau</td><td>Lặp lại</td><td class="mono">run_pipeline.sh --round N+1</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Quy mô thật: 20k ảnh, 10 đợt chạy gối đầu nhau</div>
+    <p>
+      Day19: <em>"20.000 frame trong 10 ngày, cần chia thành 10 đợt × 2.000 frame và chạy gối đầu nhau."</em>
+      → 10 đợt × 20 job × 100 frame. Toàn bộ lịch trình là <strong>cùng 1 script</strong> với tham số <code>--round</code>.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Bộ nhớ chu trình — <code>pipeline/state.json</code></h3>
+
+<pre><code>{
+  <span class="f">"current_lot"</span>: <span class="s">"lot_001"</span>,
+  <span class="f">"current_round"</span>: 2,
+  <span class="f">"jobs"</span>: {
+    <span class="s">"d1-j01"</span>: {"assignee": "N1", "n": 100, "status": <span class="s">"qc_pass"</span>},
+    <span class="s">"d1-j02"</span>: {"assignee": "N2", "n": 100, "status": <span class="s">"in_progress"</span>},
+    <span class="s">"d1-j03"</span>: {"assignee": "N3", "n": 100, "status": <span class="s">"qc_fail"</span>,
+                 <span class="s">"reason"</span>: <span class="s">"gold 3.1%"</span>}
+  },
+  <span class="f">"pool_remaining"</span>: 54500,
+  <span class="f">"released"</span>: [<span class="s">"v1"</span>],
+  <span class="f">"trained_models"</span>: {
+    <span class="s">"v0"</span>: {"release": null,  <span class="s">"note"</span>: <span class="s">"COCO pretrained, baseline"</span>},
+    <span class="s">"v1"</span>: {"release": <span class="s">"v1"</span>, <span class="s">"checkpoint"</span>: <span class="s">"versions/v1"</span>}
+  },
+  <span class="f">"next_release"</span>: <span class="s">"v2"</span>,
+  <span class="f">"next_selection"</span>: <span class="s">"lots/lot_001/rounds/d2/picks.csv"</span>,
+  <span class="f">"gold_set"</span>: {"n": 200, "errors": 0, "ci95_upper": 0.015,
+                "threshold": 0.02, "verdict": <span class="s">"PASS"</span>},
+  <span class="f">"blocked_by"</span>: null
+}</code></pre>
+
+  <div class="callout green">
+    <div class="co-label">Tại sao cần state.json</div>
+    <p>
+      Không script nào hardcode "đợt 2" hay "lot_001". Mọi script đọc <code>state.json</code> →
+      phiên sau mở lên là biết đang ở đâu, không mất mạch.
+      <br><br>
+      <code>blocked_by</code> là <strong>cổng chặn được mã hoá</strong>: QC fail → <code>blocked_by = "gold_set:v2"</code> → pipeline dừng, không sang đợt sau.
+      Không phải quy ước miệng.
+    </p>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Tái sử dụng — những gì được dùng lại giữa các lô</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Tái sử dụng</th><th>Gì được dùng lại</th><th>Lợi ích</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Model</strong></td><td class="mono">versions/vN/ → prelabel cho lô sau</td><td class="good">lô sau rẻ hơn lô trước</td></tr>
+      <tr><td><strong>Code</strong></td><td>một bộ <code>pipeline/</code> cho mọi lô</td><td class="good">không viết lại</td></tr>
+      <tr><td><strong>Eval set</strong></td><td class="mono">shared/eval/ (150 ảnh, đóng băng)</td><td class="good">mọi lô đo trên cùng chuẩn → so sánh được</td></tr>
+      <tr><td><strong>Gold set</strong></td><td class="mono">shared/gold/ (200 ảnh)</td><td class="good">CI gộp qua mọi lô, chi phí 1 lần</td></tr>
+      <tr><td><strong>Guideline</strong></td><td class="mono">02_auto_labeling/guideline/</td><td class="good">1 bộ quy tắc cho cả dự án</td></tr>
+      <tr><td><strong>Nhãn đã gán</strong></td><td class="mono">releases/vN/ của lô trước</td><td class="good">train model chung, tích luỹ</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section id="s13">
+  <div class="sec-head"><span class="sec-num">13</span><h2>Phản biện &amp; đối chiếu đề bài</h2></div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">5 phản biện có thể xảy ra — và câu trả lời dựa trên file</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Phản biện</th><th>Trả lời</th><th>Dựa vào file nào</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><em>"Vòng 1 chưa có model M50, lấy gì mà prelabel?"</em></td>
+        <td><strong>Vòng 0</strong>: prelabel toàn bộ pool bằng v0 (COCO) — 1 lần inference, vài giờ GPU. Không có Vòng 0 thì 50% dữ liệu không chứng minh được chi phí rẻ.</td>
+        <td class="mono">pipeline/stages/s0_prelabel_all.py</td>
+      </tr>
+      <tr>
+        <td><em>"Prelabel sai mà người duyệt mặc định thì sao?"</em></td>
+        <td>Đó là lý do cần <strong>provenance theo box</strong> + <strong>gold set 200 ảnh</strong>. Gold set là tầng <em>duy nhất</em> phát hiện loại lỗi này.</td>
+        <td class="mono">provenance.csv · box_provenance_audit.csv</td>
+      </tr>
+      <tr>
+        <td><em>"5% gold set là đủ rồi"</em></td>
+        <td>5% của 500 = <strong>25 ảnh</strong> → chỉ chứng minh được lỗi ≤ 12%, không đạt ngưỡng 2%. Cần <strong>200 ảnh</strong> → ≤ 1.5%.</td>
+        <td class="mono">metrics/label_quality.csv</td>
+      </tr>
+      <tr>
+        <td><em>"mAP tăng là do thêm ảnh chứ không phải do chọn đúng ảnh"</em></td>
+        <td>Đúng → phải có <strong>2 nhánh cùng budget K</strong>. Chỉ <strong>ΔmAP</strong> mới là quality gain.</td>
+        <td class="mono">metrics/hardcase_yield.csv</td>
+      </tr>
+      <tr>
+        <td><em>"Ai biết mAP tăng là do rò rỉ?"</em></td>
+        <td>Eval 150 ảnh <strong>đóng băng</strong> từ đầu, <code>exclude.json</code> liệt kê, test tự động assert, và eval <strong>không</strong> dùng làm điều kiện dừng.</td>
+        <td class="mono">shared/metadata/exclude.json · tests/test_no_leakage.py</td>
+      </tr>
+      <tr>
+        <td><em>"Mỗi lô lại phải viết lại code?"</em></td>
+        <td>Không. Lô là entry trong <code>config.yaml</code>; <code>run_pipeline.sh --lot lot_XXX</code>. Thêm lô = thêm 8 dòng YAML.</td>
+        <td class="mono">config.yaml · pipeline/run_pipeline.py</td>
+      </tr>
+      <tr>
+        <td><em>"Ai biết lô nào dùng phiên bản nhãn nào?"</em></td>
+        <td>Manifest ghi đủ 7 khóa: lô · đợt · job · model version · ai gán · ai duyệt · QC. Một dòng, một câu trả lời.</td>
+        <td class="mono">releases/vN/manifest.csv</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Đối chiếu yêu cầu đề bài</h3>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Yêu cầu đề bài</th><th>Cấu trúc này có gì</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Demo end-to-end</strong></td><td class="mono">pipeline/run_pipeline.py + stages/ + dashboard/ + reports/slides/</td></tr>
+      <tr><td><strong>dataset versioned</strong></td><td class="mono">lots/lot_XXX/releases/vN/ + git tag rN-data + shared/metadata/split.json đóng băng</td></tr>
+      <tr><td><strong>model before/after</strong></td><td class="mono">versions/v0,v1,v2 + metrics/eval_results.csv</td></tr>
+      <tr><td><strong>Quality gain</strong></td><td class="mono">metrics/hardcase_yield.csv (2 nhánh cùng budget K)</td></tr>
+      <tr><td><strong>annotation time saved</strong></td><td class="mono">logs/annot_time.csv → metrics/annot_time_summary.csv (paired)</td></tr>
+      <tr><td><strong>reproducibility</strong></td><td class="mono">config.yaml + seed 42 + manifest + git tag + train_meta.yaml</td></tr>
+      <tr><td><strong>report</strong></td><td class="mono">reports/final_report.md (điền số từ metrics/)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">3 thứ không thể bỏ</h3>
+
+  <div class="grid3">
+    <div class="card gold-l">
+      <h3><code>shared/gold/labels/</code></h3>
+      <p class="warnc">200 ảnh. Không có thì không chứng minh được nhãn đúng — 25 ảnh chỉ chứng minh được lỗi ≤ 12%.</p>
+    </div>
+    <div class="card gold-l">
+      <h3><code>provenance.csv</code></h3>
+      <p class="warnc">Không có thì không biết box nào do model sinh → không đo được prelabel có đáng tin, không truy vết được lỗi.</p>
+    </div>
+    <div class="card gold-l">
+      <h3><code>exclude.json</code> + test</h3>
+      <p class="warnc">Không có thì ảnh eval lọt vào pool → mAP tăng giả → mất trắng toàn bộ kết quả.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="co-label">Tóm lại</div>
+    <p>
+      <strong>Bài toán:</strong> gán nhãn ảnh có vòng lặp — rẻ hơn, chất lượng không tụt.
+      <br>
+      <strong>Chi phí rẻ:</strong> <code>logs/annot_time.csv</code> (paired) → <code>metrics/annot_time_summary.csv</code>; cần <strong>Vòng 0</strong>.
+      <br>
+      <strong>Chất lượng không tụt:</strong> rule 100% box + gold 200 ảnh (CI 95%) + provenance/box → <code>metrics/label_quality.csv</code>.
+      <br>
+      <strong>Vòng lặp có ích:</strong> <code>metrics/eval_results.csv</code> + <code>metrics/hardcase_yield.csv</code>.
+      <br>
+      <strong>Version lưu gì:</strong> <strong>nhãn + manifest + provenance</strong>, không lưu ảnh.
+      <br>
+      <strong>Luân chuyển:</strong> mỗi đợt = 1 commit + 1 tag; <code>pipeline/state.json</code> giữ vị trí.
+      <br>
+      <strong>Điều tra:</strong> <code>manifest.csv</code> (ai gán/review) + <code>provenance.csv</code> (box nào của model) + git log.
+      <br>
+      <strong>1 code, N lô:</strong> lô là entry trong <code>config.yaml</code>; thêm lô không cần viết lại code.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p><strong>M50 — End-to-End Human-in-the-Loop Annotation Lab</strong> · Tài liệu thiết kế kiến trúc, quản lý dữ liệu &amp; vận hành.</p>
+  <p>Nguồn: đề bài M50 + bài giảng Day19 (Chặng 06 — Chạy trọn một vòng) + phân công 5 người.</p>
+  <p class="updated">Cập nhật lần cuối: <span id="last-updated">—</span></p>
+</footer>
+
+<script>
+  // Tu dong hien ngay cap nhat gan nhat theo commit cua Git
+  fetch('https://api.github.com/repos/duchanhdev/M50-analysis-T1/commits?path=kien-truc-m50.html&per_page=1')
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (d) {
+      var el = document.getElementById('last-updated');
+      if (!el || !d.length) return;
+      var c = d[0].commit;
+      var date = new Date(c.author.date);
+      el.textContent = date.toLocaleDateString('vi-VN', {
+        day: '2-digit', month: '2-digit', year: 'numeric'
+      }) + ' · ' + c.message.split('\n')[0].slice(0, 80);
+    })
+    .catch(function () { /* offline: giu nguyen gia tri mac dinh */ });
+</script>
+
+</div>
+</body>
+</html>
