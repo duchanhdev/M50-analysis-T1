@@ -3,6 +3,14 @@
 > Tài liệu này là **nền tảng thiết kế** cho đề tài M50 (End-to-End Human-in-the-Loop Annotation Lab).
 > Mọi thứ trong repo phải trả lời được 1 trong 3 câu hỏi ở Phần 1. Không có ngoại lệ.
 
+> ✅ **Bản chuẩn: `kien-truc-m50.html` (v2.2).** Bản Markdown này đã đồng bộ với bản HTML.
+>
+> **4 luật cốt lõi (không có ngoại lệ):**
+> 1. **1 lô ảnh = 1 dataset repo riêng** — chứa `eval/`, `test/`, `gold/`, `pool/`, `runs/`, `releases/`, `models/` của riêng lô đó.
+> 2. **eval / test / gold mỗi lô RIÊNG BIỆT**, phản ánh class mix / tỉ lệ / cảnh của đúng lô đó. **Không dùng chung eval giữa các lô.**
+> 3. **1 bộ code chạy N lô** — code repo *stateless*, không chứa dữ liệu / nhãn / checkpoint / số đo của lô nào.
+> 4. **Version model qua các vòng nằm trong dataset repo của lô đó** (`lot_001/models/vN/`), không ở gốc code repo.
+
 ---
 
 ## PHẦN 0: MỐC CHU TRÌNH
@@ -14,39 +22,39 @@
       │
       ▼
  [S0] INGEST ────────────────────────────────────────────────┐
-   │  BDD100K images/ + labels/  → dataset/bdd100k/           │
-   │  data_manifest.csv        → dataset/metadata/            │
-   │  class_distribution.csv   → dataset/metadata/            │
+   │  ảnh khách đưa            → lot_001/incoming/images/       │
+   │  data_manifest.csv        → lot_001/lot.yaml              │
+   │  class_distribution.csv   → lot_001/class_distribution.csv│
    ▼                                                            │
- [S1] TÁCH EVAL + CHỌN MẪU VÒNG 1                           │
-   │  150 ảnh từ test/  → dataset/eval/                      │
-   │  500 ảnh từ pool/  → dataset/splits/round1_sample.csv   │
-   │  split.json + exclude.json → dataset/metadata/           │
+ [S1] TÁCH BỘ ĐO CỦA LÔ + CHỌN MẪU VÒNG 1                   │
+   │  ★ eval/ (150) + test/ (100) + gold/ (200) — LÁT THEO   │
+   │    class histogram CỦA LÔ NÀY, đóng băng từ vòng 1      │
+   │  500 ảnh từ pool/  → lot_001/runs/r1/picks.csv         │
+   │  split_val.csv + exclude.json → lot_001/                │
    ▼                                                            │
  [S2] PRE-LABEL bằng model v_k                                │
-   │  scores.csv → 02_auto_labeling/prelabel/v_k/              │
+   │  scores.csv → lot_001/runs/rN/prelabel_ref.yaml              │
    │  upload ảnh + box vào CVAT                                │
    ▼                                                            │
  [S3] GÁN TAY TRONG CVAT                                      │
-   │  log thời gian → 03_annotation_qc/logs/annot_time.csv    │
-   │  export nhãn thô → 03_annotation_qc/exports/labels/      │
+   │  log thời gian → lot_001/logs/annot_time.csv            │
+   │  export nhãn thô → lot_001/runs/r1/labels_raw/          │
    ▼                                                            │
  [S4] QC GATE  (CỔNG CHẶN)                                   │
-   │  rule-based → logs/qc_report.csv                          │
-   │  gold set   → logs/gold_result.csv                        │
-   │  agreement  → logs/agreement.json                         │
+   │  rule-based → lot_001/logs/qc_report.csv                 │
+   │  gold set   → lot_001/logs/gold_result.csv                │
+   │  agreement  → lot_001/logs/agreement.json                 │
    │  FAIL → quay lại S3 (rework) · PASS → ↓                   │
    ▼                                                            │
  [S5] RELEASE + TRAIN                                         │
-   │  labels + provenance + manifest → dataset/releases/rN/   │
-   │  train từ (r1 ∪ … ∪ rN)  → versions/vN/                 │
-   │  đo mAP trên dataset/eval/ → metrics/                     │
+   │  labels + provenance + manifest → lot_001/releases/vN/     │
+   │  train từ (r1 ∪ … ∪ rN)  → lot_001/models/vN/            │
+   │  đo mAP trên lot_001/eval/ → lot_001/models/vN/metrics.json│
    ▼                                                            │
  [S6] CHỌN HARD CASE VÒNG SAU                                 │
-   │  score pool (loại ảnh đã gán + eval)                      │
-   │  → 05_active_learning/rankings/                           │
-   │  → dataset/splits/roundN+1_hardcase.csv                   │
-   │  → pipeline/state.json                                     │
+   │  score pool (loại ảnh đã gán + eval/test/gold)             │
+   │  → lot_001/runs/rN+1/picks.csv                            │
+   │  → lot_001/runs/rN+1/scores_top.csv                        │
    └────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,8 +62,8 @@
 
 | Vùng | Nội dung | Ai dùng |
 |---|---|---|
-| `03_annotation_qc/exports/labels/` | nhãn **thô** (người vẽ ra, chưa kiểm) | N4 (QC) |
-| `dataset/releases/rN/labels/` | nhãn **sau QC** (được phép train) | N3 (train), N5 (đọc) |
+| `lot_001/runs/r1/labels_raw/` | nhãn **thô** (người vẽ ra, chưa kiểm) | N4 (QC) |
+| `lot_001/releases/rN/labels/` | nhãn **sau QC** (được phép train) | N3 (train), N5 (đọc) |
 
 ---
 
@@ -93,7 +101,7 @@
 
 > **R1 — Vị trí file do *dữ liệu* quyết định, không do script quyết định.**
 > File mô tả dataset nằm cạnh dataset, không nằm trong thư mục của người tạo ra nó.
-> → `dataset/metadata/`, **không** phải `01_data_preparation/metadata/`.
+> → `lot_001/lot.yaml`, **không** phải `01_data_preparation/metadata/`.
 >
 > **R2 — Sinh ra ở đâu, đọc ở đó, đó là 1 chỗ.**
 > Không file nào được ghi ở 2 nơi.
@@ -102,35 +110,47 @@
 > **R3 — Tạo lại được → không commit. Không tạo lại được → phải commit.**
 > Ảnh tải lại được → `.gitignore`. Nhãn chỉ con người làm được → **phải commit**.
 
+> **R4 — 1 lô = 1 dataset repo. Mọi thứ của lô nằm trong repo của lô đó.**
+> Không có gì "của lô" mà nằm ở code repo.
+> → `lot_001/models/v1/` **không** phải `versions/v1/` ở gốc code repo.
+
 **Hệ quả trực tiếp:**
-- Bỏ `dataset/train_seed/` → `releases/rN/manifest.csv` đã có `source_path`, tạo thêm thư mục ảnh là copy thừa.
-- Bỏ `dataset/val/` → không tune hyperparam ⇒ không cần val ⇒ không có chỗ nào bị "dùng để quyết định" ⇒ không rò rỉ.
+- Bỏ `lot_001/train_seed/` → `releases/vN/manifest.csv` đã có `source_path`, tạo thêm thư mục ảnh là copy thừa.
+- Bỏ `versions/` ở gốc code repo → chuyển thành `lot_001/models/{v0,v1,v2}/` (R4).
 - Bỏ `04_model_training/metrics/` → theo R2.
+- Bỏ `pipeline/state.json` ở code repo → mỗi lô có state riêng trong dataset repo của lô đó.
+- Bỏ `03_annotation_qc/logs/` ở code repo → logs là dữ liệu của lô → `lot_001/logs/`.
 
 ---
 
-## PHẦN 3: TẬP DỮ LIỆU — 3 TẬP, KHÔNG PHẢI 4
+## PHẦN 3: BỘ ĐO CỦA LÔ — 4 TẬP, RIÊNG THEO TỪNG LÔ
 
-```
-BDD100K 70k ảnh
-├─ labeled/    10k  ✅ CÓ GT  ──→ TRAIN (fine-tune v1, v2)
-├─ test/       7k   ✅ CÓ GT  ──→ EVAL 150 ảnh (đóng băng)
-└─ unlabeled/  60k  ❌ KHÔNG GT ──→ POOL (chọn mẫu + hard case)
-```
+**Nguyên tắc:** *trong 1 lô thì dùng chung, giữa 2 lô thì không chia sẻ gì cả.*
 
-| Tập | Vai trò | Có GT | Được dùng để quyết định gì? |
-|---|---|---|---|
-| `labeled/` | Train | ✅ | — (dùng để học) |
-| `test/` | **Eval 150 ảnh** | ✅ | ❌ **KHÔNG** — chỉ báo cáo |
-| `unlabeled/` | Pool | ❌ | ✅ Chọn mẫu, chọn hard case |
+| Tập | Vai trò | Có GT | Được dùng để quyết định gì? | Thuộc về |
+|---|---|---|---|---|
+| `split_val.csv` | **Val** | ✅ | ✅ early stopping, chọn `best.pt` | **lô** |
+| `eval/` | **Eval** | ✅ | ❌ chỉ báo cáo | **lô** |
+| `test/` | **Test** | ✅ | ❌ giữ lại, generalize check | **lô** |
+| `gold/` | **Gold** | ✅ | ❌ giấu khỏi người gán, đo lỗi | **lô** |
 
-### 3.1. Không có val — và lý do
+Tất cả 4 tập **đóng băng từ vòng 1** của lô đó và **dùng lại cho mọi vòng của chính lô đó**.
+→ Đó là lý do mAP `v0→v1→v2` của 1 lô **so sánh được** (cùng 150 ảnh, cùng seed).
 
-Đề bài **fix hyperparams** (model, imgsz, batch, seed). Không tune ⇒ không cần val.
-Không tuning ⇒ **không có tập nào bị "dùng để quyết định"** ⇒ không có chỗ nào rò rỉ.
+> ⚠️ **Không dùng eval của lô 1 làm eval của lô 2** — đó là lối *rò rỉ chéo lô*.
+> Muốn so 2 lô thì dùng **anchor set** (1 tập nhỏ đóng băng từ đầu dự án, đại diện toàn hệ thống) làm mốc —
+> nhưng anchor **không** dùng để chọn checkpoint, không dùng làm điều kiện dừng, không đưa vào train.
 
-> **Câu phải ghi trong báo cáo:**
-> *"Do cấu hình được cố định trước khi train và không thực hiện hyperparameter tuning, nhóm không tách tập validation riêng. Toàn bộ số đo mAP được đo trên tập eval cố định 150 ảnh, chỉ dùng để báo cáo, không dùng để ra quyết định nào."*
+### 3.1. Val là BẮT BUỘC (sửa lại hiểu lầm cũ)
+
+Đề bài fix hyperparams ⇒ *không tune siêu tham số*. Nhưng **train YOLO/RT-DETR luôn cần val**
+(early stopping, chọn `best.pt`). Không rò rỉ **không** đến từ việc "không có val",
+mà đến từ **nguyên tắc tách 2 vai trò**:
+
+- **Val** = nơi dùng để *quyết định* → dùng để tune ⇒ có rò rỉ *có kiểm soát* ⇒ **không dùng để báo cáo**.
+- **Eval** = nơi *báo cáo* → **đóng băng**, không bao giờ tham gia quyết định ⇒ số mAP trên eval là số trung thực.
+
+Val được cắt **1 lần** từ dữ liệu đã gán của lô đó (khoảng 20% ≈ 250 ảnh), rồi **đóng băng**.
 
 ### 3.2. Hệ quả bắt buộc: stopping criteria
 
@@ -141,24 +161,26 @@ Dừng vòng lặp khi:  chi phí/frame tăng lại (hiệu suất giảm)
    ❌ KHÔNG dùng:  mAP eval đạt ngưỡng   ← làm eval mất trung lập
 ```
 
-### 3.3. 150 ảnh eval lấy từ đâu
+### 3.3. Bộ đo của lô lấy từ đâu — theo đúng class mix của lô
 
-**Chốt: `test/` của BDD100K, seed = 42.**
-
-| | `test/` | `labeled/` |
+| | Nguồn | Quy tắc |
 |---|---|---|
-| Có GT? | ✅ | ✅ |
-| Rủi ro trùng pool | **rất thấp** (không ai gán từ test) | cao |
-| Kết luận | ✅ **chọn** | chỉ khi chắc chắn loại trừ |
+| `eval/` | ảnh có GT sẵn (nguồn khách đưa) | 150 ảnh, **lát theo class histogram của lô** |
+| `test/` | ảnh có GT sẵn | 100 ảnh, **lát theo class histogram của lô** |
+| `gold/` | ảnh có GT sẵn, đã verify | 200 ảnh, **lát theo class histogram của lô** |
+| `split_val.csv` | ảnh **đã gán** của lô | cắt 1 lần từ release, seed cố định, đóng băng |
+
+> **Vì sao phải lát theo class histogram của lô?**
+> Nếu gold của lô lấy ngẫu nhiên từ BDD100K thì class hiếm của lô đang gán sẽ không xuất hiện trong gold
+> → đo lỗi ở class hiếm = 0 (giả) → kết luận chất lượng sai.
 
 **Quy trình (N1, làm sớm nhất — mọi người khác phụ thuộc):**
 ```
-1. Tải BDD100K split test (7k, ~1GB)
-2. random.sample(150, seed=42) → eval_ids
-3. Copy 150 ảnh + labels (GT) → dataset/eval/{images,labels}/
-4. Ghi split.json: eval_ids = [...150...]
-5. Ghi exclude.json: eval_ids + test_ids + gold_ids
-6. Test tự động: assert eval_ids ∩ pool_ids == ∅
+1. Tính class histogram + scene mix của lô (từ manifest của lô)
+2. Lát theo tỉ lệ đó: eval 150 ảnh · test 100 ảnh · gold 200 ảnh
+3. Ghi eval_manifest.csv / test_manifest.csv / gold_manifest.csv (kèm class_histogram, seed)
+4. Ghi exclude.json: eval_ids ∪ test_ids ∪ gold_ids ∪ val_ids
+5. Test tự động: assert eval_ids ∩ pool_ids == ∅
 ```
 
 ---
@@ -185,7 +207,7 @@ v1 + v2 + v3 ≈ 4 MB
 
 ### 4.2. 2 lớp version
 
-| | **Lớp 1: `releases/rN/`** | **Lớp 2: `snapshots/vN/`** |
+| | **Lớp 1: `lot_001/releases/vN/`** | **Lớp 2: `lot_001/snapshots/vN/`** |
 |---|---|---|
 | Chứa | nhãn ảnh **gán lần đầu** ở vòng N | **toàn bộ** nhãn sau vòng N (= r1∪r2∪…) |
 | Dung lượng | r2 = chỉ 250 ảnh | v2 = 750 ảnh |
@@ -201,7 +223,7 @@ image_id,round,annotator,reviewer,annot_time_s,n_boxes,
 prelabel_version,qc_verdict,gold_check,
 raw_label_path,final_label_path,labeled_at
 bdd_00001.jpg,1,N1,N4,42.3,7,v0,PASS,PASS,
-03_annotation_qc/exports/labels/bdd_00001.txt,dataset/releases/r1/labels/bdd_00001.txt,2026-12-08T09:12:00
+lot_001/runs/r1/labels_raw/bdd_00001.txt,lot_001/releases/v1/labels/bdd_00001.txt,2026-12-08T09:12:00
 ```
 
 Cần **cả** `raw_label_path` và `final_label_path` → biết QC đã sửa gì.
@@ -230,121 +252,180 @@ bdd_00777,3,train,human,drawn,,,N3,11.5
 
 ---
 
-## PHẦN 5: CẤU TRÚC GIT
+## PHẦN 5: CẤU TRÚC GIT — 1 CODE REPO + 1 DATASET REPO / LÔ
 
-### 5.1. 2 lớp vật lý
+### 5.1. 3 lớp vật lý — không trộn
 
 ```
-┌─────────────────────────────────────────────┐
-│  GitHub: HITL-Active-Learning-Lab/          │
-│  code + file text (manifest, nhãn, CSV)     │
-└─────────────────────────────────────────────┘
-                     ↕ đường dẫn trong config.yaml
-┌─────────────────────────────────────────────┐
-│  Server: /data/M50/                         │
-│  ảnh (40GB+) — không lên git                 │
-└─────────────────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│ ① CODE REPO (duy nhất)                      │
+│   HITL-Active-Learning-Lab/  (GitHub)        │
+│   pipeline + config + registry              │
+│   ❌ KHÔNG ảnh, KHÔNG nhãn, KHÔNG checkpoint │
+└──────────────────────────────────────────────┘
+        ↕ config.yaml + datasets.lock.json
+┌──────────────────────────────────────────────┐
+│ ② DATASET REPO — 1 RIÊNG CHO MỖI LÔ        │
+│   ml-data/lot_001.git   (git riêng)          │
+│   ml-data/lot_002.git   (git riêng)          │
+│   eval/ test/ gold/ pool/ runs/ releases/    │
+│   models/  ← model qua các vòng của lô này  │
+└──────────────────────────────────────────────┘
+        ↕ uri
+┌──────────────────────────────────────────────┐
+│ ③ OBJECT STORE (S3/MinIO) — không lên git   │
+│   ảnh gốc ~4 GB/lô · weights checkpoint     │
+└──────────────────────────────────────────────┘
 ```
 
-### 5.2. Cây repo đầy đủ
+> **1 lô = 1 dataset repo** là cách chuẩn trong công ty: ai cần đọc lô nào thì clone lô đó;
+> team không chạy lô nào thì không cần thấy nó; ACL tách được theo lô.
+
+### 5.2. Code repo — stateless, dùng cho MỌI lô
 
 ```
 HITL-Active-Learning-Lab/
 ├── README.md                    ← cửa: bài toán + bảng kết quả + lệnh chạy
-├── config.yaml                  ← 1 nguồn tham số cho toàn hệ
+├── config.yaml                  ← 1 nguồn tham số cho TOÀN HỆ (kể cả danh sách lô)
+├── datasets.lock.json           ← pin dataset repo + version của từng lô (tương đương dvc.lock)
 ├── Makefile                     ← make setup / make demo / make test
 ├── requirements.txt
-├── .gitignore
+├── .gitignore                   ← ảnh + weights + file tạo lại được
 │
-├── dataset/                                       ← ══ DỮ LIỆU ══
-│   ├── bdd100k/                                    [S0]
-│   │   ├── images/          70k ảnh gốc           .gitignore
-│   │   └── labels/          GT gốc (10k ảnh)       .gitignore
-│   ├── pool/                                       [S0]
-│   │   └── images/          60k ảnh chưa gán       .gitignore
-│   ├── eval/                                       [S1] 150 ảnh đánh giá
-│   │   ├── images/                                 .gitignore
-│   │   ├── labels/          GT 150 ảnh             ✅ commit
-│   │   └── eval_manifest.csv  150 id, nguồn, seed  ✅ commit
-│   ├── gold/                                       [S4] 200 ảnh có GT thật
-│   │   ├── images/          giấu khỏi người gán    .gitignore
-│   │   ├── labels/          = đáp án để kiểm chứng ✅ commit
-│   │   └── gold_manifest.csv id, class mix, excluded_from_release ✅
-│   ├── splits/                                     [S1][S6]
-│   │   ├── round1_sample.csv   ảnh chọn vòng 1     ✅ commit
-│   │   └── round2_hardcase.csv ảnh chọn vòng 2 + lý do ✅ commit
-│   ├── releases/                                   [S5] ★ VERSION NỘI DUNG
-│   │   ├── r1/
-│   │   │   ├── labels/*.txt        nhãn sau QC      ✅ commit
-│   │   │   ├── provenance.csv      1 dòng / BOX     ✅ commit
-│   │   │   ├── manifest.csv        1 dòng / ẢNH    ✅ commit
-│   │   │   └── RELEASE_NOTES.md                     ✅ commit
-│   │   └── r2/ { ... }
-│   └── metadata/                                  [S0][S1]
-│       ├── data_manifest.csv    id → path, has_gt, source_split ✅
-│       ├── split.json           id → eval/pool/gold  ✅ ĐÓNG BĂNG
-│       ├── exclude.json         id KHÔNG được gán   ✅ CHỐT RÒ RỈ
-│       └── class_distribution.csv gốc + theo vòng    ✅
-│
-├── 01_data_preparation/scripts/                   [S1]
-│   ├── download_bdd.py · make_eval_set.py · chon_mau.py · dedup.py
+├── 01_data_preparation/scripts/                   [S0][S1]
+│   └── download_bdd.py · make_eval_set.py · chon_mau.py · dedup.py
 ├── 02_auto_labeling/                              [S2]
 │   ├── scripts/{prelabel.py, backbones.py}
 │   ├── configs/{yolo11n.yaml, rtdetr_r18.yaml}
 │   ├── guideline/annotation_guideline.md      ← 1 trang cho người gán
-│   ├── cvat_labels.json
-│   ├── prelabel/{v0,v1}/scores.csv             .gitignore (tạo lại được)
 │   └── report.md
 ├── 03_annotation_qc/                              [S3][S4] ★ CHI PHÍ + ★ CHẤT LƯỢNG
-│   ├── scripts/{export_cvat.py, qc.py, gold_set.py, gold_check.py, agreement.py}
-│   ├── exports/labels/*.txt       nhãn thô ra CVAT ✅
-│   └── logs/
-│       ├── annot_time.csv         ⭐ id, annotator, condition, seconds, n_box
-│       ├── qc_report.csv          ⭐ lô, lỗi rule, verdict
-│       ├── gold_result.csv         ⭐ ảnh gold, lỗi, origin box lỗi
-│       ├── box_provenance_audit.csv ⭐ box sai ở ảnh gold + origin
-│       └── agreement.json          kappa giữa 2 người
+│   ├── scripts/{export_cvat.py, qc.py, gold_check.py, agreement.py}
+│   └── rules/qc_rules.yaml                   ★ QUY TẮC — chung cho mọi lô
 ├── 04_model_training/scripts/                     [S5]
-│   ├── train.py · evaluate.py · compare_branches.py
-│   └── configs/{train_v1.yaml, train_v2.yaml}
+│   └── train.py · evaluate.py · compare_branches.py
 ├── 05_active_learning/scripts/                    [S6] ★ GIÁ TRỊ VÒNG LẶP
-│   ├── score.py · disagreement.py · rank.py · pick_hardcase.py
-│   ├── configs/scoring.yaml
-│   └── rankings/{scores_top.csv, picked.txt}
+│   └── score.py · disagreement.py · rank.py · pick_hardcase.py
 │
 ├── pipeline/
-│   ├── run_pipeline.py
-│   ├── stages/{s0,s1,s2,s3,s4,s5,s6}.py
-│   └── state.json                   ← bộ nhớ chu trình
-├── versions/{v0,v1,v2}/            checkpoint + train_meta.yaml + metrics.json
-├── metrics/                        ← ★ TỔNG HỢP (báo cáo kéo từ đây)
+│   ├── run_pipeline.py          ← entrypoint: --lot <lot_id> --run N
+│   └── stages/{s0..s6}.py
+├── model_registry/
+│   └── registry.yaml            ← CHỈ MỤC con trỏ, KHÔNG chứa weights, KHÔNG chứa lô
+├── metrics/                      ← ★ TỔNG HỢP TOÀN HỆ (có cột lot_id)
 │   ├── summary.json
-│   ├── annot_time_summary.csv      ⭐ time_saved %, cost/frame, ngoại suy 20k
-│   ├── label_quality.csv           ⭐ rule 100%, gold err, CI95, verdict
-│   ├── eval_results.csv            ⭐ mAP v0/v1/v2 trên 150 ảnh
-│   └── hardcase_yield.csv          ⭐ ΔmAP hard case vs random
+│   ├── annot_time_summary.csv   ← time_saved %, cost/frame, ngoại suy
+│   ├── label_quality.csv        ← rule 100%, gold err, CI95, verdict
+│   ├── eval_results.csv         ← mAP v0/v1/v2 — CỘT DỰA theo lô
+│   └── hardcase_yield.csv       ← ΔmAP hard case vs random
+├── registry/
+│   ├── datasets.csv             ← lot_id, version, uri, n_images, git_sha, created_at
+│   └── exclude_global.json      ← hợp exclude mọi lô (chống rò rỉ chéo lô)
 ├── tests/{test_no_leakage.py, test_qc.py, test_dedup.py}
 ├── dashboard/index.html
 └── reports/{final_report.md, slides/index.html}
 ```
 
-### 5.3. Quy tắc commit
+### 5.3. Dataset repo của 1 lô — tự chứa
 
-| Khi nào | Commit gì | Tag |
-|---|---|---|
-| S1 xong | `dataset/metadata/`, `dataset/eval/`, `dataset/splits/round1_sample.csv` | — |
-| S5 xong (vòng N) | `dataset/releases/rN/` + `metrics/` | `rN-data` |
-| Train xong | `versions/vN/` | `vN-model` |
+```
+ml-data/lot_001/                            ← git repo RIÊNG của lô 001
+├── README.md
+├── lot.yaml                        class_schema, class_prior, budget, deadline
+├── incoming/images/                ảnh khách đưa — 1 NƠI DUY NHẤT   .gitignore
+│
+├── eval/                           [S1] ★ RIÊNG CỦA LÔ NÀY
+│   ├── images/                     .gitignore
+│   ├── labels/                     ✅ GT — đóng băng từ vòng 1
+│   └── eval_manifest.csv           ✅ id, class_histogram, seed, scene_mix
+├── test/                           [S1] ★ RIÊNG CỦA LÔ NÀY
+│   ├── images/                     .gitignore
+│   ├── labels/                     ✅ GT — đóng băng từ vòng 1
+│   └── test_manifest.csv           ✅ id, class_histogram, seed
+├── gold/                           [S4] ★ RIÊNG CỦA LÔ NÀY
+│   ├── images/                     .gitignore  (giấu khỏi người gán)
+│   ├── labels/                     ✅ GT — đáp án để kiểm chứng
+│   └── gold_manifest.csv           ✅ id, class_histogram, scene_mix, verified_at
+│
+├── pool/                           ← ảnh CHƯA gán của lô này
+│   ├── images/                     .gitignore  ⚠ KHÔNG copy — trỏ về incoming/
+│   └── pool.csv                    ✅ DANH SÁCH id + path + class_prior
+│
+├── runs/                           ← MỖI VÒNG = 1 THƯ MỤC
+│   ├── r1/
+│   │   ├── picks.csv               ✅ ảnh đã chọn + LÝ DO
+│   │   ├── jobs.csv                ✅ chia job × 100 frame
+│   │   ├── labels_raw/             ✅ nhãn thô (CHƯA QC)
+│   │   ├── status.json             ✅ assigned→qc_pass|qc_fail|hold
+│   │   ├── batch.json              ✅ prelabel_model, assignee, gold_ids
+│   │   └── prelabel_ref.yaml       ✅ con trỏ tới prelabel trong object store
+│   └── r2/ { ... }                 ← dùng LẠI eval/test/gold của lô này
+│
+├── releases/                       [S5] ★ VERSION NỘI DUNG CỦA LÔ
+│   └── v1/
+│       ├── labels/*.txt            ✅ nhãn sau QC
+│       ├── provenance.csv          ✅ 1 dòng / BOX (origin, action)
+│       ├── manifest.csv            ✅ 1 dòng / ẢNH (7 khóa truy vết)
+│       ├── split_train.csv         ✅ cắt 1 lần rồi ĐÓNG BĂNG
+│       ├── split_val.csv           ✅ ★ val riêng — dùng LẠI mọi vòng
+│       └── RELEASE_NOTES.md
+│
+├── models/                         [S5] ★ VERSION MODEL QUA CÁC VÒNG CỦA LÔ NÀY
+│   ├── v0/
+│   │   ├── train_meta.yaml         ✅ dataset_ref, seed, hyperparams, base_model
+│   │   ├── metrics.json            ✅ ★ mAP đo trên eval/ CỦA LÔ NÀY
+│   │   └── weights_ref.yaml        ✅ uri (object store) + sha256 — weights KHÔNG lên git
+│   └── v1/ { ... }                 ← vòng 2 của lô này, đo lại trên CÙNG eval/
+│
+├── logs/                           ✅ annot_time · qc_report · gold_result
+└── metrics/                       ✅ label_quality · prelabel_quality (RIÊNG LÔ)
+
+ml-data/lot_002/  { cấu trúc TƯƠNG ĐƯƠNG }   ← KHÔNG CHIA SẺ GÌ VỚI LÔ 1
+ml-data/anchor/    ← MỐC SO SÁNH giữa các lô, không thuộc lô nào
+```
+
+### 5.4. ★ LUẬT VÀNG — 1 câu hỏi cho mọi artifact
+
+> **"File này thuộc về lô nào?"**
+>
+> • **"Không lô nào"** → không được nằm trong dataset repo của lô nào → để ở **code repo**.
+> • **"Lô A"** → phải nằm trong **dataset repo của Lô A**, không lô khác.
+>
+> Nếu câu trả lời là *"Lô A"* mà file lại nằm ở code repo → **đó chính là "lưu riêng biệt"**.
+
+### 5.5. Quy tắc commit
+
+| Khi nào | Commit gì | Ở đâu | Tag |
+|---|---|---|---|
+| S1 xong | `eval/`, `test/`, `gold/`, `split_val.csv` | **dataset repo của lô** | — |
+| S5 xong (vòng N) | `runs/rN/`, `releases/vN/` | **dataset repo của lô** | `vN-data` |
+| Train xong | `models/vN/` (metadata + con trỏ weights) | **dataset repo của lô** | `vN-model` |
+| Tổng hợp | `metrics/`, `registry/` | **code repo** | — |
 
 ```bash
-git checkout r1-data     # thấy đúng trạng thái dữ liệu vòng 1
+git -C ml-data/lot_001 checkout v1-data   # thấy đúng trạng thái dữ liệu vòng 1 của lô 001
 ```
+
+### 5.6. Quy tắc commit — 3 câu hỏi
+
+Trước khi commit 1 file, trả lời:
+1. **Nó thuộc về lô nào?** → của riêng lô nào thì sang dataset repo của lô đó.
+2. **Kết quả của 1 vòng hay của cả hệ thống?** → 1 vòng (checkpoint, prelabel, log vòng) → object store + con trỏ.
+3. **Có tạo lại được không?** → tạo lại được → không commit. Không tạo lại được (nhãn, manifest, split, gold, QC log) → commit.
+
+**Riêng checkpoint model qua các vòng:** metadata nằm trong `lot_001/models/v1/` ·
+weights nằm ở object store · dòng chỉ mục nằm ở `model_registry/registry.yaml`.
+→ **Weights là thứ duy nhất được chia sẻ qua lô** (lô sau mượn để prelabel).
+**Metadata và số đo thì tuyệt đối không chia sẻ** — chúng chỉ có nghĩa khi đi cùng bộ đo của lô đó.
 
 ---
 
 ## PHẦN 6: LUÂN CHUYỂN GIỮA CÁC PHIÊN & CHU TRÌNH
 
-### 6.1. `pipeline/state.json` — bộ nhớ
+### 6.1. `lot_001/state.json` — bộ nhớ CỦA LÔ NÀY
+
+> `state.json` là **trạng thái của 1 lô** ⇒ nằm trong **dataset repo của lô đó**, không ở code repo.
+> (Code repo phải stateless — nếu không, 2 lô chạy song song sẽ đè trạng thái lên nhau.)
 
 ```json
 {
@@ -353,17 +434,17 @@ git checkout r1-data     # thấy đúng trạng thái dữ liệu vòng 1
   "released": ["r1"],
   "trained_models": {
     "v0": {"release": null,  "note": "COCO pretrained, baseline"},
-    "v1": {"release": "r1", "checkpoint": "versions/v1"}
+    "v1": {"release": "r1", "checkpoint": "lot_001/models/v1"}
   },
   "next_release": "r2",
-  "next_selection": "dataset/splits/round2_hardcase.csv",
+  "next_selection": "lot_001/runs/r2/picks.csv",
   "gold_set": {"n": 200, "errors": 0, "ci95_upper": 0.015,
                "threshold": 0.02, "verdict": "PASS"},
   "blocked_by": null
 }
 ```
 
-**Nguyên tắc:** không script nào hardcode "vòng 2". Mọi script đọc `state.json`.
+**Nguyên tắc:** không script nào hardcode "vòng 2". Mọi script đọc `state.json` **của lô đang chạy** (qua `config.yaml` → `datasets.lock.json`).
 → Hòa mở CVAT hôm sau thấy đúng 250 ảnh cần gán.
 → `blocked_by = "gold_set:r2"` ⇒ pipeline **dừng**, không sang vòng 3. **Cổng chặn được mã hoá**, không phải quy ước miệng.
 
@@ -371,16 +452,16 @@ git checkout r1-data     # thấy đúng trạng thái dữ liệu vòng 1
 
 | File | Ai viết | Ai đọc | Lúc nào |
 |---|---|---|---|
-| `dataset/metadata/split.json` | N1 | tất cả | trước khi bắt đầu |
-| `dataset/metadata/exclude.json` | N1 | N1, N5 | trước khi bắt đầu |
+| `lot_001/releases/v1/split_val.csv` | N1 | tất cả | trước khi bắt đầu |
+| `lot_001/exclude.json` | N1 | N1, N5 | trước khi bắt đầu |
 | `splits/round1_sample.csv` | N1 | N2, N3 | đầu vòng 1 |
-| `prelabel/v0/scores.csv` | N2 | N3 | đầu vòng 1 |
+| `lot_001/runs/r1/prelabel_ref.yaml` | N2 | N3 | đầu vòng 1 |
 | `logs/annot_time.csv` | N3 | N4, metrics | trong lúc gán |
 | `exports/labels/*.txt` | N3 | N4 | sau khi gán |
 | `releases/r1/labels/` | N4 (QC pass) | N3 (train) | cuối vòng 1 |
 | `releases/r1/manifest.csv` | N4 | N5 | cuối vòng 1 |
 | `releases/r1/provenance.csv` | N4 | N5, metrics | cuối vòng 1 |
-| `versions/v1/` | N3 | N2, N5 | sau train v1 |
+| `lot_001/models/v1/` | N3 | N2, N5 | sau train v1 |
 | `rankings/round2_hardcase.csv` | N5 | N2, N3 | đầu vòng 2 |
 | `metrics/eval_results.csv` | N3 | N5, báo cáo | sau mỗi train |
 
@@ -389,16 +470,16 @@ git checkout r1-data     # thấy đúng trạng thái dữ liệu vòng 1
 ### 6.3. 1 ảnh đi qua 2 vòng
 
 ```
-bdd_00001.jpg  (nằm 1 chỗ: dataset/bdd100k/images/ — không copy)
+bdd_00001.jpg  (nằm 1 chỗ: lot_001/incoming/images/ — không copy)
   S1  splits/round1_sample.csv       "chọn vòng 1, class=car, quota 12%"
-  S2  prelabel/v0/scores.csv          box đoán, conf 0.31
+  S2  lot_001/runs/r1/prelabel_ref.yaml          box đoán, conf 0.31
   S3  CVAT gán tay 42.3s → exports/labels/bdd_00001.txt
       logs/annot_time.csv: bdd_00001, N1, no_prelabel, 42.3
   S4  qc_report.csv: b1, 0 lỗi rule, PASS
       gold_result.csv: b1, 1/48 gold sai = 2.1% → FAIL → rework → PASS
   S5  releases/r1/labels/bdd_00001.txt
       releases/r1/manifest.csv: N1, N4, 42.3s, 7 box, v0, PASS
-      versions/v1/  (train trên r1)
+      lot_001/models/v1/  (train trên r1)
       metrics/eval_results.csv: v0 mAP .581 → v1 mAP .618
   ─────────────────────────────────────────────
 bdd_00777.jpg  (ẢNH MỚI, vòng 2)
@@ -409,7 +490,7 @@ bdd_00777.jpg  (ẢNH MỚI, vòng 2)
   S3  sửa prelabel 21.7s → exports/labels/bdd_00777.txt
   S4  QC pass
   S5  releases/r2/{labels,provenance.csv,manifest.csv}
-      versions/v2/  (train trên r1 + r2)
+      lot_001/models/v2/  (train trên r1 + r2)
 ```
 
 **Không ảnh nào bị copy.** Mỗi vòng chỉ **sinh thêm file text**.
@@ -577,31 +658,31 @@ Tra cứu 1 ảnh (`bdd_00777.jpg`), 5 bước — mỗi bước là 1 file cụ
 
 ```
 1. ảnh này ở đâu, GT ở đâu?
-   → dataset/metadata/data_manifest.csv
-   → dataset/metadata/split.json
-   → dataset/eval/eval_manifest.csv  (nếu là ảnh eval)
+   → lot_001/lot.yaml
+   → lot_001/releases/v1/split_val.csv
+   → lot_001/eval/eval_manifest.csv  (nếu là ảnh eval)
 
 2. ai gán, ai duyệt, vòng nào, QC ra sao?
-   → dataset/releases/r2/manifest.csv
+   → lot_001/releases/r2/manifest.csv
 
 3. nhãn thô vs nhãn sau QC khác nhau ở đâu?
-   → 03_annotation_qc/exports/labels/bdd_00777.txt   (thô)
-   → dataset/releases/r2/labels/bdd_00777.txt        (sau QC)
+   → lot_001/runs/r1/labels_raw/bdd_00777.txt   (thô)
+   → lot_001/releases/r2/labels/bdd_00777.txt        (sau QC)
 
 4. lô đó có lỗi gì?
-   → 03_annotation_qc/logs/qc_report.csv
-   → 03_annotation_qc/logs/gold_result.csv
-   → 03_annotation_qc/logs/agreement.json
-   → 03_annotation_qc/logs/annot_time.csv
+   → lot_001/logs/qc_report.csv
+   → lot_001/logs/gold_result.csv
+   → lot_001/logs/agreement.json
+   → lot_001/logs/annot_time.csv
 
 5. box nào do model sinh ra?
-   → dataset/releases/r2/provenance.csv
+   → lot_001/releases/r2/provenance.csv
 
 6. giữa vòng 1 và vòng 2, ảnh này có bị đổi nhãn không?
-   → git diff r1-data r2-data -- dataset/releases/
+   → git -C ml-data/lot_001 diff v1-data v2-data -- releases/
 ```
 
-**Git là nhật ký không thể sửa.** Mỗi release = 1 commit + 1 tag → "lúc đó dữ liệu trông thế nào" trả lời bằng `git checkout r1-data`.
+**Git là nhật ký không thể sửa.** Mỗi release = 1 commit + 1 tag trong **dataset repo của lô** → "lúc đó dữ liệu trông thế nào" trả lời bằng `git -C ml-data/lot_001 checkout v1-data`.
 
 ---
 
@@ -609,16 +690,16 @@ Tra cứu 1 ảnh (`bdd_00777.jpg`), 5 bước — mỗi bước là 1 file cụ
 
 | Cần chứng minh | File sinh ra | Dòng/số cụ thể |
 |---|---|---|
-| **Chi phí giảm** | `logs/annot_time.csv` → `metrics/annot_time_summary.csv` | `time_saved%` = 38%/56%; `n_boxes_prelabel` vs `n_boxes_final` |
+| **Chi phí giảm** | `lot_001/logs/annot_time.csv` → `metrics/annot_time_summary.csv` | `time_saved%` = 38%/56%; `n_boxes_prelabel` vs `n_boxes_final` |
 | **Ngoại suy 20k** | `metrics/annot_time_summary.csv` + `config.yaml` | 128 giờ ≈ 16 người-ngày |
-| **Nhãn đúng — hình thức** | `logs/qc_report.csv` | `rule_checked = n_boxes` (100%), `rule_errors = 0` |
-| **Nhãn đúng — ngữ nghĩa** | `logs/gold_result.csv` → `metrics/label_quality.csv` | `ci95_upper ≤ 0.02` |
-| **Lỗi do prelabel lọt** | `logs/box_provenance_audit.csv` | box sai ở ảnh gold + `origin` của box đó |
+| **Nhãn đúng — hình thức** | `lot_001/logs/qc_report.csv` | `rule_checked = n_boxes` (100%), `rule_errors = 0` |
+| **Nhãn đúng — ngữ nghĩa** | `lot_001/logs/gold_result.csv` → `metrics/label_quality.csv` | `ci95_upper ≤ 0.02` |
+| **Lỗi do prelabel lọt** | `lot_001/logs/box_provenance_audit.csv` | box sai ở ảnh gold + `origin` của box đó |
 | **Model không tụt** | `metrics/eval_results.csv` | v0 .581 → v1 .618 → v2 .634 trên cùng 150 ảnh |
 | **Vòng lặp có ích** | `metrics/hardcase_yield.csv` | ΔmAP = +2.1pt (cùng K=250) |
-| **Không rò rỉ** | `dataset/metadata/exclude.json` + `tests/test_no_leakage.py` | `eval ∩ pool = ∅` |
-| **Tái lập** | tag `r1-data` + `versions/vN/train_meta.yaml` + `config.yaml` | `git checkout r1-data` |
-| **Điều tra** | `releases/rN/manifest.csv` + `provenance.csv` | ai gán, ai review, vòng nào, box nào của model |
+| **Không rò rỉ** | `lot_001/exclude.json` + `registry/exclude_global.json` + `tests/test_no_leakage.py` | `eval ∩ pool = ∅` |
+| **Tái lập** | tag `v1-data` (dataset repo lô) + `lot_001/models/vN/train_meta.yaml` + `config.yaml` | `git -C ml-data/lot_001 checkout v1-data` |
+| **Điều tra** | `lot_001/releases/vN/manifest.csv` + `provenance.csv` | ai gán, ai review, vòng nào, box nào của model |
 
 ---
 
@@ -640,7 +721,7 @@ Bỏ 3 thứ này thì kết quả **không đáng tin**:
 
 | | Không có thì |
 |---|---|
-| **`dataset/gold/labels/` (200 ảnh)** | Không chứng minh được nhãn đúng. 5% lô = 25 ảnh → chỉ chứng minh được lỗi ≤ 12% |
+| **`lot_001/gold/labels/` (200 ảnh)** | Không chứng minh được nhãn đúng. 5% lô = 25 ảnh → chỉ chứng minh được lỗi ≤ 12% |
 | **`provenance.csv`** | Không biết box nào do model sinh → không đo được prelabel có đáng tin, không truy vết được lỗi |
 | **`exclude.json` + `test_no_leakage.py`** | Không chặn được ảnh eval lọt vào pool → mAP tăng giả → mất trắng toàn bộ |
 
@@ -651,22 +732,63 @@ Bỏ 3 thứ này thì kết quả **không đáng tin**:
 | Yêu cầu đề bài | Cấu trúc này có gì |
 |---|---|
 | **Demo end-to-end** | `pipeline/run_pipeline.py` + `stages/` + `dashboard/` + `reports/slides/` |
-| **dataset versioned** | `dataset/releases/rN/` + git tag `rN-data` + `split.json` đóng băng |
-| **model before/after** | `versions/v0,v1,v2` + `metrics/eval_results.csv` |
+| **dataset versioned** | `lot_001/releases/vN/` + git tag `vN-data` (trong dataset repo của lô) + `split_val.csv` đóng băng |
+| **model before/after** | `lot_001/models/v0,v1,v2` + `metrics/eval_results.csv` |
 | **Quality gain** | `metrics/hardcase_yield.csv` (2 nhánh cùng budget K) |
-| **annotation time saved** | `logs/annot_time.csv` → `metrics/annot_time_summary.csv` (paired) |
-| **reproducibility** | `config.yaml` + seed 42 + manifest + tag + `train_meta.yaml` |
+| **annotation time saved** | `lot_001/logs/annot_time.csv` → `metrics/annot_time_summary.csv` (paired) |
+| **reproducibility** | `config.yaml` + `datasets.lock.json` + seed 42 + manifest + tag + `train_meta.yaml` |
 
 ---
 
-## PHẦN 15: TÓM TẮT
+## PHẦN 15: KIỂM TRA THỰC TẾ — LỖI "LƯU RIÊNG BIỆT" TRONG GIT
+
+Học thuyết "mọi lô ảnh đều dùng 1 bộ code" chỉ được chứng minh bằng cách **quét repo thật**.
+
+### 15.1. Kết quả quét
+
+| Artifact | Phát hiện | Đích đúng |
+|---|---|---|
+| `models/final.pt` (ActiveLearningPipeline) | ⚠️ `.gitignore` ghi `*.pt` nhưng lại có `!models/final.pt` — **cố tình giữ 1 weights trong git** | Object store + `weights_ref.yaml` (uri + sha256) |
+| `results/round{0,1,2}/model.pt` | ✅ Đã gitignore | Thêm con trỏ + hash |
+| `results/round{0,1,2}/metrics.json` | ✅ Commit — nhỏ, cần cho báo cáo | Giữ nguyên |
+| `results/*/preview.jpg` (≈1.5 MB) | ⚠️ Ảnh sinh ra, không cần trong git | `.gitignore` |
+| `out/label/*.html` | ✅ Đã gitignore | Giữ nguyên |
+| `*.mp4` (K5-L2-DAY20) | ✅ Đã gitignore | Giữ nguyên |
+| `submission/prelabel/*_model.xml` | ✅ XML prelabel là **bằng chứng** → phải commit | Giữ nguyên |
+| **`versions/{v0,v1,v2}/` ở gốc code repo (M50)** | ❌ **Lỗi nguy hiểm nhất** — checkpoint của các lô sẽ đè lên nhau, mAP đo trên eval của lô nào? | **`lot_001/models/vN/`** trong dataset repo của lô |
+
+### 15.2. Cách sửa cho lỗi `versions/` ở gốc code repo
+
+```
+① XÓA versions/ ở gốc code repo
+② Tạo lot_001/models/v0|v1|v2/ trong dataset repo của Lô A
+③ Mỗi metrics.json kèm eval_ref: eval/  → biết chính xác đo trên eval của lô nào
+④ Code repo chỉ giữ model_registry/registry.yaml làm DÒNG CHỈ MỤC (1 dòng / model / lô)
+```
+
+### 15.3. Mẫu `.gitignore` cho code repo chạy nhiều lô
+
+```
+*.pt  *.pth  *.onnx  *.safetensors  *.engine
+*.jpg  *.mp4
+prelabel/*/          results/*/preview.jpg
+versions/            ml-data/            data/*
+```
+
+**Không có dòng `!` đảo ngược** cho bất kỳ file nhị phân nào.
+
+---
+
+## PHẦN 16: TÓM TẮT
 
 | Câu hỏi | Trả lời |
 |---|---|
 | **Bài toán** | Gán nhãn ảnh có vòng lặp: rẻ hơn, chất lượng không tụt |
-| **Chi phí rẻ — chứng minh bằng gì** | `logs/annot_time.csv` (paired) → `metrics/annot_time_summary.csv`; cần **Vòng 0** |
+| **Chi phí rẻ — chứng minh bằng gì** | `lot_001/logs/annot_time.csv` (paired) → `metrics/annot_time_summary.csv`; cần **Vòng 0** |
 | **Chất lượng nhãn — chứng minh bằng gì** | Rule 100% box + gold 200 ảnh (CI 95%) + provenance/box → `metrics/label_quality.csv` |
 | **Vòng lặp có ích — chứng minh bằng gì** | `metrics/eval_results.csv` + `metrics/hardcase_yield.csv` |
-| **Version lưu gì** | **Nhãn + manifest + provenance**, không lưu ảnh. 2 lớp: `releases/rN` (truy vết) + `snapshots/vN` (tái lập) |
-| **Luân chuyển** | Mỗi vòng = 1 commit + 1 tag. `pipeline/state.json` giữ vị trí |
+| **Version lưu gì** | **Nhãn + manifest + provenance**, không lưu ảnh. 2 lớp: `lot_001/releases/vN` (truy vết) + `lot_001/snapshots/vN` (tái lập) |
+| **Luân chuyển** | Mỗi vòng = 1 commit + 1 tag **trong dataset repo của lô** |
+| **Tổ chức dữ liệu** | **1 lô = 1 dataset repo** (`eval/ test/ gold/ pool/ runs/ releases/ models/`). Eval/test/gold **riêng theo lô** — không dùng chung giữa các lô |
+| **Tổ chức code** | **1 code repo** stateless cho N lô. Thêm lô = thêm dataset repo + 1 entry config, **không sửa code** |
 | **Điều tra** | `manifest.csv` (ai gán/review) + `provenance.csv` (box nào của model) + git diff giữa các tag |

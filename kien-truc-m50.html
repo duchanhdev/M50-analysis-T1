@@ -319,8 +319,8 @@ footer .updated span{color:var(--accent)}
     <span class="chip">Mã đề <b>M50</b></span>
     <span class="chip">Nguồn <b>đề bài + Day19</b></span>
     <span class="chip">Dữ liệu <b>BDD100K + unlabeled</b></span>
-    <span class="chip">Mô hình <b>1 code · N bộ dữ liệu</b></span>
-    <span class="chip">Phiên bản <b>v2.0</b></span>
+    <span class="chip">Mô hình <b>1 code · N lô ảnh</b></span>
+    <span class="chip">Phiên bản <b>v2.2</b></span>
   </div>
 </header>
 
@@ -331,15 +331,16 @@ footer .updated span{color:var(--accent)}
     <li><a href="#s2">Suy diễn: từ bài toán → 4 trụ cột</a></li>
     <li><a href="#s3">Đơn vị tổ chức: bộ dữ liệu → lần chạy → job → ảnh</a></li>
     <li><a href="#s4">Chu trình 7 bước (S0–S6)</a></li>
-    <li><a href="#s5">Cấu trúc code — 1 repo</a></li>
-    <li><a href="#s6">Cấu trúc dữ liệu — nhiều bộ, 1 git</a></li>
-    <li><a href="#s7">Quản lý version (5 loại)</a></li>
+    <li><a href="#s5">Cấu trúc code — 1 repo cho mọi lô</a></li>
+    <li><a href="#s6">Cấu trúc dữ liệu — 1 lô = 1 dataset repo</a></li>
+    <li><a href="#s7">Quản lý version (7 loại)</a></li>
     <li><a href="#s8">Chứng minh: chi phí rẻ</a></li>
     <li><a href="#s9">Chứng minh: chất lượng không tụt</a></li>
     <li><a href="#s10">Chứng minh: vòng lặp có ích</a></li>
     <li><a href="#s11">Điều tra &amp; tái lập</a></li>
-    <li><a href="#s12">Vận hành — 1 code, nhiều bộ dữ liệu</a></li>
+    <li><a href="#s12">Vận hành — 1 code, nhiều lô</a></li>
     <li><a href="#s13">Phản biện &amp; đối chiếu đề bài</a></li>
+    <li><a href="#s14">Kiểm tra thực tế — lỗi lưu riêng biệt trong git</a></li>
   </ol>
 </nav>
 
@@ -577,10 +578,10 @@ footer .updated span{color:var(--accent)}
   <table>
     <thead><tr><th>Đơn vị</th><th>Ai quyết định</th><th>Quy mô demo</th><th>Quy mô thật (20k)</th><th>Đặt ở đâu</th></tr></thead>
     <tbody>
-      <tr><td><strong>Lô ảnh</strong></td><td>Khách hàng / công ty</td><td class="mono">1 lô</td><td class="mono">nhiều lô</td><td class="mono">data/workspaces/&lt;lot&gt;/incoming/</td></tr>
-      <tr><td><strong>Vòng chạy</strong></td><td>Nhóm (N1)</td><td class="mono">2 vòng</td><td class="mono">10 vòng</td><td class="mono">workspaces/&lt;lot&gt;/runs/rN/</td></tr>
+      <tr><td><strong>Lô ảnh</strong></td><td>Khách hàng / công ty</td><td class="mono">1 lô</td><td class="mono">nhiều lô</td><td class="mono">data/lot_00N/incoming/</td></tr>
+      <tr><td><strong>Vòng chạy</strong></td><td>Nhóm (N1)</td><td class="mono">2 vòng</td><td class="mono">10 vòng</td><td class="mono">lot_00N/runs/rN/</td></tr>
       <tr><td><strong>Job</strong></td><td>N1 chia trong CVAT</td><td class="mono">10 job × 100</td><td class="mono">200 job</td><td class="mono">runs/rN/jobs/</td></tr>
-      <tr><td><strong>Ảnh</strong></td><td>—</td><td class="mono">500 + 500</td><td class="mono">20.000</td><td class="mono">workspaces/&lt;lot&gt;/incoming/images/</td></tr>
+      <tr><td><strong>Ảnh</strong></td><td>—</td><td class="mono">500 + 500</td><td class="mono">20.000</td><td class="mono">lot_00N/incoming/images/</td></tr>
     </tbody>
   </table>
   </div>
@@ -618,7 +619,7 @@ footer .updated span{color:var(--accent)}
       <div class="pipe-arrow">→</div>
       <div class="pipe-node hi"><div class="pn-idx">S4</div><div class="pn-title">QC GATE</div><div class="pn-sub">qc · gold · agreement</div></div>
       <div class="pipe-arrow">→</div>
-      <div class="pipe-node ok"><div class="pn-idx">S5</div><div class="pn-title">Release + Train</div><div class="pn-sub">releases/ · versions/</div></div>
+      <div class="pipe-node ok"><div class="pn-idx">S5</div><div class="pn-title">Release + Train</div><div class="pn-sub">releases/ · models/</div></div>
       <div class="pipe-arrow">↻</div>
       <div class="pipe-node"><div class="pn-idx">S6</div><div class="pn-title">Chọn hard case</div><div class="pn-sub">rankings · picks</div></div>
     </div>
@@ -637,12 +638,12 @@ footer .updated span{color:var(--accent)}
   <table>
     <thead><tr><th>Bước</th><th>Đọc từ</th><th>Ghi ra</th><th>Cổng chặn / quyết định</th></tr></thead>
     <tbody>
-      <tr><td class="mono">S0</td><td class="mono">workspaces/&lt;lot&gt;/incoming/images · versions/v0/</td><td class="mono">workspaces/&lt;lot&gt;/data_manifest.csv · class_distribution.csv · 02_auto_labeling/prelabel/v0/scores.csv</td><td>—</td></tr>
-      <tr><td class="mono">S1</td><td class="mono">versions/v0/ · workspaces/&lt;lot&gt;/incoming/</td><td class="mono"><strong>workspaces/&lt;lot&gt;/bench/</strong> (eval + gold + split.json — ĐÓNG BĂNG) · runs/rN/picks.csv</td><td>—</td></tr>
-      <tr><td class="mono">S2</td><td class="mono">versions/vN/ · runs/rN/picks.csv</td><td class="mono">02_auto_labeling/prelabel/vN/scores.csv → CVAT task</td><td>—</td></tr>
+      <tr><td class="mono">S0</td><td class="mono">lot_00N/incoming/images · lot_00N/models/v0/ (model của lô này)</td><td class="mono">lot_00N/data_manifest.csv · class_distribution.csv · lot_00N/runs/r1/prelabel_ref.yaml</td><td>—</td></tr>
+      <tr><td class="mono">S1</td><td class="mono">lot_00N/models/v0/ · lot_00N/incoming/</td><td class="mono"><strong>lot_00N/eval/ + lot_00N/test/ + lot_00N/gold/ (ĐÓNG BĂNG)</strong> · lot_00N/runs/rN/picks.csv</td><td>—</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">lot_00N/models/vN/ · lot_00N/runs/rN/picks.csv</td><td class="mono">lot_00N/runs/rN/prelabel_ref.yaml → CVAT task</td><td>—</td></tr>
       <tr><td class="mono">S3</td><td class="mono">CVAT task (có pre-label)</td><td class="mono">runs/rN/labels_raw/ · logs/annot_time.csv</td><td>—</td></tr>
-      <tr><td class="mono">S4</td><td class="mono">labels_raw/ · workspaces/&lt;lot&gt;/bench/gold/</td><td class="mono">logs/qc_report.csv · gold_result.csv · agreement.json</td><td class="warnc"><strong>Release / Rework / Hold</strong></td></tr>
-      <tr><td class="mono">S5</td><td class="mono">labels_raw/ (QC pass)</td><td class="mono">workspaces/&lt;lot&gt;/releases/vN/ · versions/ · metrics/</td><td>git commit + tag</td></tr>
+      <tr><td class="mono">S4</td><td class="mono">labels_raw/ · lot_00N/gold/</td><td class="mono">logs/qc_report.csv · gold_result.csv · agreement.json</td><td class="warnc"><strong>Release / Rework / Hold</strong></td></tr>
+      <tr><td class="mono">S5</td><td class="mono">labels_raw/ (QC pass)</td><td class="mono">lot_00N/releases/vN/ · <strong>lot_00N/models/vN/</strong> · lot_00N/metrics/</td><td>git commit + tag</td></tr>
       <tr><td class="mono">S6</td><td class="mono">pool/ + releases/*/manifest.csv + exclude.json</td><td class="mono">05_active_learning/rankings/ · runs/rN+1/picks.csv · pipeline/state.json</td><td>—</td></tr>
     </tbody>
   </table>
@@ -651,21 +652,27 @@ footer .updated span{color:var(--accent)}
 
 <!-- ============ 5 ============ -->
 <section id="s5">
-  <div class="sec-head"><span class="sec-num">05</span><h2>Cấu trúc code — 1 repo</h2></div>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Cấu trúc code — 1 repo cho mọi lô</h2></div>
   <p class="sec-lead">
     Một repo duy nhất, 5 thư mục đánh số theo <strong>5 vai trò</strong> trong nhóm, mỗi chặt có
     <code>report.md</code> riêng để phân việc không dồn về cuối.
+    <br><br>
+    <strong>Repo này phục vụ mọi lô.</strong> Nó không chứa dữ liệu của lô nào, cũng không chứa
+    checkpoint model — chỉ chứa code, cấu hình và <em>con trỏ</em> tới nơi dữ liệu/model thật nằm.
   </p>
 
   <div class="tree">
 <pre><code><span class="f">HITL-Active-Learning-Lab/</span>                    <span class="c">← GitHub, 5 người cùng push</span>
 ├── README.md                    <span class="c">← cửa: bài toán + bảng kết quả + lệnh chạy</span>
-├── config.yaml                  <span class="c">← 1 nguồn tham số cho TOÀN HỆ (kể cả danh sách bộ dữ liệu)</span>
+├── config.yaml                  <span class="c">← 1 nguồn tham số cho TOÀN HỆ (kể cả danh sách lô)</span>
+├── datasets.lock.json           <span class="s">✅</span>  <span class="c">← pin dataset repo + version của từng lô (tương đương dvc.lock)</span>
 ├── Makefile                     <span class="c">← make setup / make demo / make test</span>
 ├── requirements.txt
-├── .gitignore                   <span class="c">← ảnh + file tạo lại được</span>
+├── .gitignore                   <span class="c">← ảnh + weights + file tạo lại được</span>
 │
-├── <span class="f">data/</span>                                 <span class="c">════════ DỮ LIỆU (Phần 6) ════════</span>
+│   <span class="c">════════════════════════════════════════════════════════════════</span>
+│   <span class="c">↓ PHẦN NÀY KHÔNG CHỨA DỮ LIỆU / NHÃN / CHECKPOINT / SỐ ĐO CỦA LÔ NÀO ↓</span>
+│   <span class="c">════════════════════════════════════════════════════════════════</span>
 │
 ├── <span class="f">01_data_preparation/</span>                  <span class="d">[S0][S1]</span>
 │   └── scripts/{download_bdd.py, make_eval_set.py, chon_mau.py, dedup.py}
@@ -673,15 +680,11 @@ footer .updated span{color:var(--accent)}
 │   ├── scripts/{prelabel.py, backbones.py}
 │   ├── configs/{yolo11n.yaml, rtdetr_r18.yaml}
 │   ├── guideline/annotation_guideline.md   <span class="c">← 1 trang, cho người gán</span>
-│   ├── prelabel/{v0,v1}/scores.csv         <span class="w">← .gitignore</span>
+│   ├── prelabel_ref/                    <span class="w">← .gitignore</span>  chỉ con trỏ tới object store
 │   └── report.md
 ├── <span class="f">03_annotation_qc/</span>                     <span class="d">[S3][S4]</span> <span class="w">★ CHI PHÍ + ★ CHẤT LƯỢNG</span>
 │   ├── scripts/{export_cvat.py, qc.py, gold_check.py, agreement.py}
-│   ├── logs/
-│   │   ├── annot_time.csv          <span class="s">⭐ id, annotator, condition, seconds, n_box</span>
-│   │   ├── qc_report.csv           <span class="s">⭐ job, lỗi rule, verdict</span>
-│   │   ├── gold_result.csv         <span class="s">⭐ ảnh gold, lỗi, origin của box lỗi</span>
-│   │   ├── box_provenance_audit.csv <span class="s">⭐ box sai ở ảnh gold + origin</span>
+│   ├── rules/qc_rules.yaml         <span class="s">✅</span>  ★ QUY TẮC QC — chung cho mọi lô, không lô-specific
 │   │   └── agreement.json          <span class="s">kappa giữa 2 người</span>
 │   └── report.md
 ├── <span class="f">04_model_training/</span>                    <span class="d">[S5]</span>
@@ -689,21 +692,25 @@ footer .updated span{color:var(--accent)}
 │   └── report.md
 ├── <span class="f">05_active_learning/</span>                   <span class="d">[S6]</span> <span class="w">★ GIÁ TRỊ VÒNG LẶP</span>
 │   ├── scripts/{score.py, disagreement.py, rank.py, pick_hardcase.py}
-│   ├── rankings/{scores_top.csv, picked.txt}   <span class="c">picked.txt có LÝ DO chọn</span>
 │   └── report.md
 │
 ├── <span class="f">pipeline/</span>
 │   ├── run_pipeline.py            <span class="c">← entrypoint: --set &lt;set_id&gt; --run N</span>
-│   ├── stages/{s0_ingest_prelabel,s1_split_pick,s2_prelabel,s3_annotate,s4_qc,s5_release_train,s6_hardcase}.py
-│   └── state.json                 <span class="c">← bộ nhớ chu trình (vị trí hiện tại)</span>
-├── <span class="f">versions/{v0,v1,v2}/</span>      <span class="c">← checkpoint + train_meta.yaml + metrics.json</span>
-├── <span class="f">metrics/</span>                   <span class="w">★ TỔNG HỢP — báo cáo kéo từ đây</span>
+│   └── stages/{s0_ingest_prelabel,s1_split_pick,s2_prelabel,s3_annotate,s4_qc,s5_release_train,s6_hardcase}.py
+├── <span class="f">model_registry/</span>              <span class="w">← CHỈ MỤC con trỏ, KHÔNG chứa weights, KHÔNG chứa nội dung lô</span>
+│   └── registry.yaml             <span class="s">✅</span>  1 dòng / model của MỌI lô: model_id, lot_id, uri, sha256, dataset_ref
+├── <span class="f">metrics/</span>                   <span class="w">★ TỔNG HỢP TOÀN HỆ — báo cáo kéo từ đây</span>
 │   ├── summary.json
 │   ├── annot_time_summary.csv     <span class="s">⭐ time_saved %, cost/frame, ngoại suy 20k</span>
 │   ├── label_quality.csv          <span class="s">⭐ rule 100%, gold err, CI95, verdict</span>
 │   ├── prelabel_quality.csv       <span class="s">⭐ P/R/mAP của prelabel so với GT</span>
-│   ├── eval_results.csv           <span class="s">⭐ mAP v0/v1/v2 trên 150 ảnh</span>
+│   ├── eval_results.csv           <span class="s">⭐ mAP v0/v1/v2 — CỘT DỰA theo lô</span>
 │   └── hardcase_yield.csv         <span class="s">⭐ ΔmAP hard case vs random</span>
+│
+├── <span class="f">registry/</span>                    <span class="w">★ CHỈ MỤC — không phải chia sẻ dữ liệu</span>
+│   ├── datasets.csv                <span class="s">✅</span>  lot_id, version, uri, n_images, n_boxes,
+│   │                                   class_schema, parent_id, git_sha, created_at
+│   └── exclude_global.json         <span class="s">✅</span>  hợp exclude mọi lô (chống rò rỉ chéo lô)
 ├── <span class="f">tests/</span>{test_no_leakage.py, test_qc.py, test_dedup.py}
 ├── <span class="f">dashboard/</span>index.html
 └── <span class="f">reports/</span>{final_report.md, slides/index.html}</code></pre>
@@ -715,7 +722,7 @@ footer .updated span{color:var(--accent)}
     <div class="card blue-l">
       <h3>R1 — Vị trí do dữ liệu quyết định</h3>
       <p>File mô tả dataset nằm <strong>cạnh dataset</strong>, không nằm trong thư mục của người tạo ra nó.</p>
-      <p class="mono" style="font-size:12.5px">→ <code>workspaces/&lt;lot&gt;/data_manifest.csv</code><br>không phải <code>01_data_preparation/metadata/</code></p>
+      <p class="mono" style="font-size:12.5px">→ <code>lot_00N/data_manifest.csv</code><br>không phải <code>01_data_preparation/metadata/</code></p>
     </div>
     <div class="card violet-l">
       <h3>R2 — Sinh ở đâu, đọc ở đó</h3>
@@ -724,15 +731,16 @@ footer .updated span{color:var(--accent)}
     </div>
     <div class="card green-l">
       <h3>R3 — Tạo lại được vs không</h3>
-      <p><strong>Tạo lại được</strong> → không commit (ảnh, prelabel, weights).<br>
-      <strong>Không tạo lại được</strong> (chỉ con người làm được) → phải commit (nhãn, manifest, split, GT gold).</p>
+      <p><strong>Tạo lại được</strong> → không commit (ảnh, prelabel, <strong>weights</strong>).</p>
+      <p><strong>Không tạo lại được</strong> (chỉ con người làm được) → phải commit (nhãn, manifest, split, GT gold).</p>
+      <p><strong>Không thuộc lô nào</strong> → không commit (checkpoint model — là <em>tài nguyên dùng chung</em>, không phải dữ liệu của lô).</p>
     </div>
   </div>
 
   <div class="callout warn">
     <div class="co-label">Hệ quả trực tiếp của R1–R3</div>
     <p>
-      Bỏ <code>data/workspaces/&lt;lot&gt;/train_seed/</code> (manifest đã có <code>source_path</code>) ·
+      Bỏ <code>data/lot_00N/train_seed/</code> (manifest đã có <code>source_path</code>) ·
       Bỏ <code>pool/images/</code> (ảnh đã ở <code>incoming/</code>, pool chỉ là <em>danh sách</em> id + path) ·
       Bỏ <code>04_model_training/metrics/</code> (theo R2) ·
       Bỏ <code>01_.../metadata/</code> (theo R1).
@@ -757,88 +765,173 @@ footer .updated span{color:var(--accent)}
 
 <!-- ============ 6 ============ -->
 <section id="s6">
-  <div class="sec-head"><span class="sec-num">06</span><h2>Cấu trúc dữ liệu — nhiều bộ, 1 git</h2></div>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Cấu trúc dữ liệu — 1 lô = 1 dataset repo</h2></div>
   <p class="sec-lead">
-    Câu hỏi: <em>"với mỗi bộ dữ liệu khác nhau đều tái sử dụng bộ code này — nhưng không lẽ chồng nhiều bộ data trong cùng 1 git?"</em>
-    <br>Đáp: <strong>không</strong>, vì git chỉ chứa code + file text nhỏ. Ảnh nằm ngoài git.
+    <strong>LUẬT CỐT LÕI:</strong> <em>1 lô ảnh = 1 dataset repo riêng.</em>
+    Mỗi lô có <code>eval/</code>, <code>test/</code>, <code>gold/</code>, <code>pool/</code>,
+    <code>runs/</code>, <code>releases/</code>, <code>models/</code> — <strong>riêng biệt, không dùng chung với lô nào khác</strong>.
+    <br><br>
+    Câu hỏi: <em>"với mỗi lô ảnh khác nhau đều tái sử dụng bộ code này — nhưng không lẽ chồng nhiều lô data trong cùng 1 git?"</em>
+    <br>Đáp: <strong>không</strong> — vì mỗi lô nằm ở <strong>dataset repo riêng</strong> (git riêng, hoặc thư mục riêng có version riêng),
+    còn <strong>code thì chỉ có 1 bản duy nhất</strong> và chạy cho mọi lô.
+    <br><br>
+    <strong>Học thuyết chạy xuyên suốt tài liệu này:</strong> <em>mọi lô ảnh đều chạy bằng <strong>cùng một bộ code</strong></em>.
+    Lô là <em>dữ liệu</em>, không phải <em>code</em> — nên lô mới = <strong>thêm dataset repo + 1 entry cấu hình</strong>, không phải thêm nhánh code.
+    <br><br>
+    <strong>Hệ quả:</strong> code repo là <em>stateless</em> — không chứa ảnh, không chứa nhãn, không chứa checkpoint,
+    không chứa số đo của lô nào. Chỉ chứa <em>cơ chế</em> + <em>con trỏ</em>.
   </p>
 
   <div class="grid3">
     <div class="mini b">
-      <div class="m-top">1 bộ dữ liệu — ảnh</div>
+      <div class="m-top">1 lô — ảnh</div>
       <div class="m-val">~4 GB</div>
       <div class="m-note">nằm trên <b>server</b>, không lên git</div>
     </div>
     <div class="mini g">
-      <div class="m-top">1 bộ dữ liệu — text</div>
+      <div class="m-top">1 lô — text</div>
       <div class="m-val">~1.2 MB</div>
-      <div class="m-note">nhãn + manifest + CSV → <b>lên git</b></div>
+      <div class="m-note">nhãn + manifest + CSV → <b>lên git</b> (dataset repo của lô)</div>
     </div>
     <div class="mini gd">
-      <div class="m-top">20 bộ dữ liệu — text</div>
+      <div class="m-top">20 lô — text</div>
       <div class="m-val">~25 MB</div>
       <div class="m-note">git chịu thoải mái → <b>không chồng</b></div>
     </div>
   </div>
 
   <div class="callout violet">
-    <div class="co-label">2 lớp vật lý</div>
+    <div class="co-label">3 lớp vật lý — không trộn</div>
     <p>
-      <strong>GitHub</strong> — code + file text (manifest, nhãn, CSV) ·
-      <strong>Server</strong> <code>/data/M50/</code> — ảnh (40GB+), không lên git.
-      <code>config.yaml</code> trỏ đường dẫn giữa 2 nơi.
+      <strong>① Code repo (duy nhất)</strong> — pipeline + <code>config.yaml</code> + <code>datasets.lock.json</code> ·
+      <strong>② Dataset repo — 1 mỗi lô</strong> — <code>eval/</code>, <code>test/</code>, <code>gold/</code>,
+      <code>pool/</code>, <code>runs/</code>, <code>releases/</code>, <code>models/</code> <em>của riêng lô đó</em> ·
+      <strong>③ Object store</strong> — ảnh gốc (~4 GB/lô) + <strong>weights checkpoint</strong> — <em>không lên git</em>.
+      <br><br>
+      Code repo <strong>không chứa</strong> ảnh, không chứa nhãn, không chứa checkpoint, không chứa số đo của lô nào — chỉ chứa <em>con trỏ</em>.
+      <br><br>
+      <strong>Mỗi lô = 1 repo git riêng</strong> (vd <code>ml-data/lot_001.git</code>, <code>ml-data/lot_002.git</code>)
+      là cách <em>chuẩn</em> trong công ty: ai cần đọc lô nào thì clone lô đó;
+      team không chạy lô nào thì không cần thấy nó; quyền truy cập (ACL) tách được theo lô.
     </p>
   </div>
 
   <div class="tree">
-<pre><code><span class="f">data/</span>                                         <span class="c">══ SERVER — ảnh + file text ══</span>
+<pre><code><span class="f">ml-data/</span>                                 <span class="c">══ DATASET REPOS — 1 REPO RIÊNG CHO MỖI LÔ ══</span>
 │
-├── <span class="f">workspaces/</span>                             <span class="s">★ MỖI LÔ = 1 WORKSPACE TỰ CHỨA</span>
-│   ├── lot_001/                         <span class="c">← "lô 10.000 ảnh" tuần này</span>
-│   │   ├── incoming/images/              <span class="w">.gitignore</span>  ảnh khách đưa — 1 NƠI DUY NHẤT
-│   │   ├── workspace.yaml                <span class="s">✅</span>  class_schema, budget, deadline
-│   │   │
-│   │   ├── bench/                       <span class="d">[S1]</span> ★ ĐÓNG BĂNG TỪ VÒNG 1 — dùng lại MỌI vòng của lô này
-│   │   │   ├── eval/                     <span class="s">✅</span>  150 ảnh đánh giá (đóng băng)
-│   │   │   ├── gold/                     <span class="s">✅</span>  200 ảnh honeypot (đóng băng)
-│   │   │   └── split.json                <span class="s">✅</span>  ★ val + exclude — đóng băng
-│   │   │
-│   │   ├── pool/pool.csv                <span class="s">✅</span>  ⚠ DANH SÁCH id+path — KHÔNG copy ảnh
-│   │   ├── runs/
-│   │   │   ├── r1/                      <span class="d">[S1..S5]</span> ← 1 VÒNG
-│   │   │   │   ├── picks.csv            <span class="s">✅</span>  ảnh đã chọn + lý do
-│   │   │   │   ├── jobs.csv             <span class="s">✅</span>  chia job × 100 frame
-│   │   │   │   ├── labels_raw/          <span class="s">✅</span>  nhãn thô (CHƯA QC)
-│   │   │   │   ├── status.json          <span class="s">✅</span>  assigned→qc_pass|qc_fail|hold
-│   │   │   │   └── batch.json           <span class="s">✅</span>  run, prelabel_model, assignee, gold_ids
-│   │   │   └── r2/ { ... }              <span class="c">← dùng LẠI bench/ của lô này</span>
-│   │   ├── releases/                    <span class="d">[S5]</span> ★ VERSION NỘI DUNG CỦA LÔ
-│   │   │   └── v1/
-│   │   │       ├── labels/*.txt         <span class="s">✅</span>  nhãn sau QC
-│   │   │       ├── provenance.csv       <span class="s">✅</span>  1 dòng / BOX
-│   │   │       ├── manifest.csv         <span class="s">✅</span>  1 dòng / ẢNH
-│   │   │       └── RELEASE_NOTES.md
-│   │   ├── logs/                        <span class="c">→ bản LỌC theo lô</span>
-│   │   └── metrics/                    <span class="c">→ bản LỌC theo lô</span>
-│   └── lot_002/ { ... }                 <span class="c">← KHÔNG CHIA SẺ GÌ VỚI LÔ 1</span>
+├── <span class="f">lot_001/</span>                             <span class="s">★ DATASET REPO RIÊNG (git riêng)</span>
+│   ├── <span class="f">README.md</span>                        <span class="s">✅</span>  lô này là gì, bao nhiêu ảnh, deadline
+│   ├── <span class="f">lot.yaml</span>                         <span class="s">✅</span>  class_schema, class_prior, budget, deadline
+│   │
+│   ├── <span class="f">incoming/</span>                        <span class="c">← ảnh khách đưa — 1 NƠI DUY NHẤT</span>
+│   │   └── images/                      <span class="w">.gitignore</span>  ảnh gốc của lô này
+│   │
+│   ├── <span class="f">eval/</span>                             <span class="d">[S1]</span> ★ RIÊNG CỦA LÔ NÀY
+│   │   ├── images/                      <span class="w">.gitignore</span>  150 ảnh đánh giá
+│   │   ├── labels/                      <span class="s">✅</span>  GT — đóng băng từ vòng 1
+│   │   └── eval_manifest.csv            <span class="s">✅</span>  id, class_histogram, seed, scene_mix
+│   │
+│   ├── <span class="f">test/</span>                             <span class="d">[S1]</span> ★ RIÊNG CỦA LÔ NÀY
+│   │   ├── images/                      <span class="w">.gitignore</span>  100 ảnh test (giữ lại, không dùng để chọn)
+│   │   ├── labels/                      <span class="s">✅</span>  GT — đóng băng từ vòng 1
+│   │   └── test_manifest.csv            <span class="s">✅</span>  id, class_histogram, seed
+│   │
+│   ├── <span class="f">gold/</span>                             <span class="d">[S4]</span> ★ RIÊNG CỦA LÔ NÀY
+│   │   ├── images/                      <span class="w">.gitignore</span>  200 ảnh honeypot — GIẤU khỏi người gán
+│   │   ├── labels/                      <span class="s">✅</span>  GT — đáp án để kiểm chứng
+│   │   └── gold_manifest.csv            <span class="s">✅</span>  id, class_histogram, scene_mix, verified_at
+│   │
+│   ├── <span class="f">pool/</span>                             <span class="c">← ảnh CHƯA gán của lô này</span>
+│   │   ├── images/                      <span class="w">.gitignore</span>  ⚠ KHÔNG copy — trỏ về incoming/
+│   │   └── pool.csv                     <span class="s">✅</span>  DANH SÁCH id + path + class_prior
+│   │
+│   ├── <span class="f">runs/</span>                             <span class="c">← MỖI VÒNG = 1 THƯ MỤC</span>
+│   │   ├── r1/                          <span class="d">[S1..S5]</span> ← VÒNG 1
+│   │   │   ├── picks.csv                <span class="s">✅</span>  ảnh đã chọn + LÝ DO
+│   │   │   ├── jobs.csv                 <span class="s">✅</span>  chia job × 100 frame
+│   │   │   ├── labels_raw/              <span class="s">✅</span>  nhãn thô (CHƯA QC)
+│   │   │   ├── status.json              <span class="s">✅</span>  assigned→qc_pass|qc_fail|hold
+│   │   │   ├── batch.json               <span class="s">✅</span>  prelabel_model, assignee, gold_ids
+│   │   │   └── prelabel_ref.yaml        <span class="s">✅</span>  ★ con trỏ tới prelabel trong object store
+│   │   └── r2/ { ... }                  <span class="c">← dùng LẠI eval/test/gold của lô này</span>
+│   │
+│   ├── <span class="f">releases/</span>                         <span class="d">[S5]</span> ★ VERSION NỘI DUNG CỦA LÔ
+│   │   └── v1/
+│   │       ├── labels/*.txt             <span class="s">✅</span>  nhãn sau QC
+│   │       ├── provenance.csv           <span class="s">✅</span>  1 dòng / BOX (origin, action)
+│   │       ├── manifest.csv             <span class="s">✅</span>  1 dòng / ẢNH (7 khóa truy vết)
+│   │       ├── split_train.csv          <span class="s">✅</span>  cắt 1 lần rồi ĐÓNG BĂNG
+│   │       ├── split_val.csv            <span class="s">✅</span>  ★ val riêng — dùng LẠI mọi vòng
+│   │       └── RELEASE_NOTES.md
+│   │
+│   ├── <span class="f">models/</span>                           <span class="d">[S5]</span> ★ VERSION MODEL QUA CÁC VÒNG CỦA LÔ NÀY
+│   │   ├── v0/
+│   │   │   ├── train_meta.yaml        <span class="s">✅</span>  dataset_ref, seed, hyperparams, base_model
+│   │   │   ├── metrics.json           <span class="s">✅</span>  ★ mAP đo trên eval/ CỦA LÔ NÀY
+│   │   │   └── weights_ref.yaml       <span class="s">✅</span>  uri (object store) + sha256 — weights KHÔNG lên git
+│   │   └── v1/ { ... }                <span class="c">← vòng 2 của lô này, đo lại trên CÙNG eval/</span>
+│   │
+│   ├── <span class="f">logs/</span>                            <span class="s">✅</span>  annot_time · qc_report · gold_result
+│   └── <span class="f">metrics/</span>                        <span class="s">✅</span>  label_quality · prelabel_quality (RIÊNG LÔ)
 │
-└── <span class="f">registry/</span>                               <span class="c">★ BẢNG CHỈ MỤC — không phải chia sẻ dữ liệu</span>
-    └── datasets.csv                    <span class="s">✅</span>  lot_id, version, uri, n_images, n_boxes,
-                                        class_schema, parent_id, git_sha, created_at</code></pre>
+├── <span class="f">lot_002/</span>                             <span class="s">★ DATASET REPO RIÊNG — KHÔNG CHIA SẺ GÌ</span>
+│   └── { eval/ test/ gold/ pool/ runs/ releases/ models/ ... } <span class="c">← cấu trúc TƯƠNG ĐƯƠNG</span>
+│
+└── <span class="f">anchor/</span>                               <span class="s">★ MỐC SO SÁNH — không thuộc lô nào</span>
+    ├── images/                          <span class="w">.gitignore</span>  100 ảnh đóng băng từ đầu dự án
+    ├── labels/                          <span class="s">✅</span>  GT
+    └── anchor_manifest.csv              <span class="s">✅</span>  đại diện TOÀN HỆ, không theo lô nào</code></pre>
+  </div>
+
+  <div class="callout red">
+    <div class="co-label">★ LUẬT VÀNG — kiểm tra bằng 1 câu hỏi duy nhất</div>
+    <p>
+      <strong>"File này thuộc về lô nào?"</strong> → <strong>"Không lô nào"</strong> → nó <strong>KHÔNG được nằm trong dataset repo của lô nào</strong>.
+      <br><br>
+      <strong>"File này thuộc về lô nào?"</strong> → <strong>"Lô A"</strong> → nó <strong>phải nằm trong dataset repo của Lô A</strong>, không lô khác.
+      <br><br>
+      Áp dụng cho từng thứ:
+      <br>• <code>eval/</code>, <code>test/</code>, <code>gold/</code> → thuộc Lô A → <strong>trong repo Lô A</strong>
+      <br>• <code>releases/vN/</code>, <code>runs/rN/</code>, <code>logs/</code> → thuộc Lô A → <strong>trong repo Lô A</strong>
+      <br>• <code>models/vN/</code> (model qua các vòng của Lô A) → thuộc Lô A → <strong>trong repo Lô A</strong>
+      <br>• <code>pipeline/</code>, <code>qc_rules.yaml</code> → <strong>không lô nào</strong> → <strong>ở code repo</strong>
+      <br>• <code>metrics/</code> tổng hợp, <code>registry/datasets.csv</code> → <strong>không lô nào</strong> (roll-up) → <strong>ở code repo</strong>
+      <br><br>
+      <strong>Nếu câu trả lời là "Lô A" mà file lại nằm ở code repo → đó chính là "lưu riêng biệt".</strong>
+      Nếu câu trả lời là "không lô nào" mà file lại nằm trong repo của Lô A → cũng sai (lô này mang đồ của lô khác).
+    </p>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Vì sao cần <code>exclude_global.json</code> khi mỗi lô đã có exclude riêng</div>
+    <p>
+      Mỗi lô có <code>releases/vN/split_val.csv</code> + <code>exclude.json</code> riêng — đủ để chặn rò rỉ <em>trong lô đó</em>.
+      Nhưng nếu 2 lô có <strong>ảnh trùng nhau</strong> (cùng nguồn, cùng cảnh) thì ảnh eval của lô 1 có thể
+      lọt vào pool của lô 2 → <strong>rò rỉ chéo lô</strong>, và mAP của lô 2 bị thổi phồng.
+      <br><br>
+      → <code>exclude_global.json</code> = <strong>hợp của exclude mọi lô</strong> + danh sách hash ảnh đã thấy.
+      Pipeline của lô mới <strong>đọc file này để loại</strong> trước khi chọn ảnh, và <strong>ghi thêm</strong> vào đó
+      sau khi tạo bộ đo của mình. Nó là <em>bộ chống rò rỉ toàn cục</em>, không phải bộ đo dùng chung.
+    </p>
   </div>
 
   <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">1 lô = 1 phép thử độc lập, có bộ đo riêng</h3>
   <p class="sec-lead">
     Nguyên tắc quan trọng nhất của phần này:
     <strong>trong 1 lô thì dùng chung, giữa 2 lô thì không chia sẻ gì cả.</strong>
+    <br><br>
+    Điều này <strong>không</strong> mâu thuẫn với học thuyết "1 bộ code cho mọi lô": <strong>code thì chung, bộ đo thì riêng.</strong>
+    Code là <em>cơ chế</em>; eval/gold/val là <em>phép thử</em> — trộn hai thứ này là lỗi phổ biến nhất.
   </p>
 
   <div class="tbl-wrap">
   <table>
-    <thead><tr><th>Phạm vi</th><th>Val</th><th>Eval</th><th>Gold</th><th>Model</th></tr></thead>
+    <thead><tr><th>Phạm vi</th><th>Code</th><th>Val</th><th>Eval</th><th>Test</th><th>Gold</th><th>Model</th></tr></thead>
     <tbody>
       <tr>
         <td><strong>Trong 1 lô</strong><br>(vòng r1 ↔ r2 ↔ r3)</td>
+        <td class="good">✅ chung</td>
+        <td class="good">✅ <strong>CHUNG</strong></td>
         <td class="good">✅ <strong>CHUNG</strong></td>
         <td class="good">✅ <strong>CHUNG</strong></td>
         <td class="good">✅ <strong>CHUNG</strong></td>
@@ -846,6 +939,8 @@ footer .updated span{color:var(--accent)}
       </tr>
       <tr>
         <td><strong>Giữa 2 lô</strong><br>(lô 10k ↔ lô 15k)</td>
+        <td class="good">✅ <strong>CHUNG</strong> — 1 bộ code</td>
+        <td class="bad">❌ riêng</td>
         <td class="bad">❌ riêng</td>
         <td class="bad">❌ riêng</td>
         <td class="bad">❌ riêng</td>
@@ -862,7 +957,7 @@ footer .updated span{color:var(--accent)}
       Nếu mỗi vòng một val riêng thì mAP giữa các vòng không cùng đơn vị đo →
       đường cong "chi phí đi xuống, chất lượng không tụt" <strong>vô hiệu</strong>.
       <br><br>
-      → Vì vậy <code>bench/</code> (eval + gold + val) được <strong>đóng băng ngay ở vòng 1</strong>
+      → Vì vậy <code>eval/</code>, <code>test/</code>, <code>gold/</code>, <code>split_val.csv</code> của lô được <strong>đóng băng ngay ở vòng 1</strong>
       và <strong>dùng lại cho mọi vòng của lô đó</strong>.
       <br><br>
       Còn <strong>ΔmAP giữa 2 nhánh (random vs hard case)</strong> cũng phải dùng <em>cùng</em> eval đó → đảm bảo so sánh công bằng.
@@ -884,6 +979,22 @@ footer .updated span{color:var(--accent)}
     </p>
   </div>
 
+  <div class="callout violet">
+    <div class="co-label">Nếu cần so 2 lô thì so thế nào — anchor set, không phải eval chung</div>
+    <p>
+      Bộ đo riêng ≠ không được so. Cơ chế đúng là <strong>anchor set</strong>: một tập nhỏ
+      (ví dụ 100 ảnh) được <strong>đóng băng từ đầu dự án</strong>, chọn theo tiêu chí
+      <em>đại diện cho toàn hệ thống</em> chứ không theo lô nào — và dùng làm <strong>mốc</strong>
+      (không phải bộ đo quyết định).
+      <br><br>
+      • Mỗi lô đo trên <strong>bộ của lô</strong> (để trả lời "lô này có đạt không?")<br>
+      • Mọi lô đo thêm trên <strong>anchor</strong> (để trả lời "so với lô trước thì sao?")<br>
+      • Anchor <strong>không</strong> dùng để chọn checkpoint, không dùng làm điều kiện dừng, không đưa vào train
+      <br><br>
+      <strong>Không dùng</strong> eval của lô 1 làm eval của lô 2 — đó là lối "rò rỉ chéo lô".
+    </p>
+  </div>
+
   <div class="callout green">
     <div class="co-label">Cái duy nhất chuyển qua lô — và điều kiện của nó</div>
     <p>
@@ -892,7 +1003,7 @@ footer .updated span{color:var(--accent)}
       <strong>Điều kiện:</strong> lô mới phải <strong>cùng tập class</strong> (hoặc là tập con).
       Nếu lô mới có class mà model chưa biết → prelabel cho class đó vô nghĩa → vẫn phải train lại từ base.
       <br><br>
-      <strong>Ghi rõ điều này vào</strong> <code>workspace.yaml</code>: <code>class_schema</code> của lô +
+      <strong>Ghi rõ điều này vào</strong> <code>lot.yaml</code>: <code>class_schema</code> của lô +
       <code>prelabel_model</code> dùng cho lô đó → điều tra được "lô này prelabel bằng model nào".
     </p>
   </div>
@@ -905,17 +1016,17 @@ footer .updated span{color:var(--accent)}
 
   <div class="tbl-wrap">
   <table>
-    <thead><tr><th></th><th><strong>Val</strong></th><th><strong>Eval / Test</strong></th><th><strong>Gold / Honeypot</strong></th></tr></thead>
+    <thead><tr><th></th><th><strong>Val</strong></th><th><strong>Eval</strong></th><th><strong>Test</strong></th><th><strong>Gold / Honeypot</strong></th></tr></thead>
     <tbody>
-      <tr><td><strong>Câu hỏi</strong></td><td>"Model nên dừng train khi nào?"</td><td>"Model giỏi cỡ nào?"</td><td>"Người gán có đúng không?"</td></tr>
-      <tr><td><strong>Đo trên</strong></td><td>mAP/F1 để chọn checkpoint</td><td>mAP để <em>báo cáo</em></td><td>tỉ lệ lỗi gán nhãn</td></tr>
-      <tr><td><strong>Thuộc về</strong></td><td><strong>lô</strong> (dùng lại mọi vòng của lô)</td><td><strong>lô</strong> (đóng băng từ vòng 1)</td><td><strong>lô</strong> (đóng băng từ vòng 1)</td></tr>
-      <tr><td><strong>Chia từ đâu</strong></td><td>cắt ra từ <strong>dữ liệu vừa gán</strong> của bộ đó</td><td>tách riêng từ đầu, <strong>không bao giờ gán</strong></td><td>bank ảnh có GT đã verify</td></tr>
-      <tr><td><strong>Số lượng</strong></td><td>~20% dữ liệu gán của lô (250 ảnh)</td><td>150 ảnh / lô</td><td>200 ảnh / lô</td></tr>
-      <tr><td><strong>Chia sẻ khi nào?</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td></tr>
-      <tr><td><strong>Giữa 2 lô?</strong></td><td class="bad">❌ riêng</td><td class="bad">❌ riêng</td><td class="bad">❌ riêng</td></tr>
-      <tr><td><strong>Rò rỉ?</strong></td><td class="warnc">Có (có kiểm soát) — dùng để quyết định</td><td class="good">Không — đóng băng, không quyết định</td><td class="good">Không — giấu khỏi người gán</td></tr>
-      <tr><td><strong>Lưu ở đâu</strong></td><td class="mono">workspaces/&lt;lot&gt;/bench/split.json</td><td class="mono">workspaces/&lt;lot&gt;/bench/eval/</td><td class="mono">workspaces/&lt;lot&gt;/bench/gold/</td></tr>
+      <tr><td><strong>Câu hỏi</strong></td><td>"Model nên dừng train khi nào?"</td><td>"Model giỏi cỡ nào?"</td><td>"Model có generalize không?"</td><td>"Người gán có đúng không?"</td></tr>
+      <tr><td><strong>Đo trên</strong></td><td>mAP/F1 để chọn checkpoint</td><td>mAP để <em>báo cáo</em></td><td>mAP trên tập giữ lại</td><td>tỉ lệ lỗi gán nhãn</td></tr>
+      <tr><td><strong>Thuộc về</strong></td><td><strong>lô</strong> (dùng lại mọi vòng của lô)</td><td><strong>lô</strong> (đóng băng từ vòng 1)</td><td><strong>lô</strong> (đóng băng từ vòng 1)</td><td><strong>lô</strong> (đóng băng từ vòng 1)</td></tr>
+      <tr><td><strong>Chia từ đâu</strong></td><td>cắt ra từ <strong>dữ liệu vừa gán</strong> của lô đó</td><td>tách riêng từ đầu, <strong>không bao giờ gán</strong></td><td>tách riêng từ đầu, <strong>không bao giờ gán</strong></td><td>bank ảnh có GT đã verify</td></tr>
+      <tr><td><strong>Số lượng</strong></td><td>~20% dữ liệu gán của lô (250 ảnh)</td><td>150 ảnh / lô</td><td>100 ảnh / lô</td><td>200 ảnh / lô</td></tr>
+      <tr><td><strong>Chia sẻ khi nào?</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td><td><strong>Mọi vòng trong 1 lô</strong></td></tr>
+      <tr><td><strong>Giữa 2 lô?</strong></td><td class="bad">❌ riêng</td><td class="bad">❌ riêng</td><td class="bad">❌ riêng</td><td class="bad">❌ riêng</td></tr>
+      <tr><td><strong>Rò rỉ?</strong></td><td class="warnc">Có (có kiểm soát) — dùng để quyết định</td><td class="good">Không — đóng băng, không quyết định</td><td class="good">Không — đóng băng, không quyết định</td><td class="good">Không — giấu khỏi người gán</td></tr>
+      <tr><td><strong>Lưu ở đâu</strong></td><td class="mono">lot_001/releases/vN/split_val.csv</td><td class="mono">lot_001/eval/</td><td class="mono">lot_001/test/</td><td class="mono">lot_001/gold/</td></tr>
     </tbody>
   </table>
   </div>
@@ -929,7 +1040,7 @@ footer .updated span{color:var(--accent)}
       <br><br>
       → Vì vậy gold của lô phải được <strong>lát theo phân phối class của lô đó</strong>:
       <br>
-      • <code>bench/gold/</code> lưu 200 ảnh honeypot + <code>gold_manifest.csv</code> (id, class_histogram)
+      • <code>gold/</code> lưu 200 ảnh honeypot + <code>gold_manifest.csv</code> (id, class_histogram)
       <br>
       • Lát từ <strong>kho ảnh có GT đã verify</strong> — nguồn: BDD100K <code>labeled/</code> (GT sẵn)
         hoặc <strong>nhãn đã QC-pass của lô trước</strong> (nếu cùng tập class)
@@ -951,37 +1062,44 @@ footer .updated span{color:var(--accent)}
     </p>
   </div>
 
-  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Vì sao <code>bench/</code> nằm TRONG từng lô</h3>
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Vì sao <code>eval/</code>, <code>test/</code>, <code>gold/</code> nằm TRONG từng lô — không đặt chung</h3>
 
   <div class="tbl-wrap">
   <table>
-    <thead><tr><th>Quyết định</th><th>Nếu mỗi bộ tạo eval riêng</th><th>Nếu dùng chung (chọn)</th></tr></thead>
+    <thead><tr><th>Quyết định</th><th>Nếu đặt eval/gold chung cho mọi lô</th><th>Nếu mỗi lô một bộ riêng (chọn)</th></tr></thead>
     <tbody>
-      <tr><td>So sánh giữa các bộ</td><td class="bad">❌ mAP bộ 1 vs bộ 2 không cùng đo</td><td class="good">✅ cùng 150 ảnh → so sánh được</td></tr>
-      <tr><td>Model dùng chung</td><td class="bad">⚠️ rò rỉ xuyên bộ (bộ 2 có thể gán ảnh eval của bộ 1)</td><td class="good">✅ chặn 1 chỗ</td></tr>
-      <tr><td>Chi phí setup</td><td class="bad">× số bộ</td><td class="good">1 lần</td></tr>
-      <tr><td>Gold set đo lỗi</td><td class="bad">⚠️ mỗi bộ một bộ → không gộp được CI</td><td class="good">✅ 200 ảnh, gộp CI qua mọi bộ</td></tr>
+      <tr><td><strong>Phản ánh lô</strong></td><td class="bad">❌ eval chung = phân phối của lô đầu tiên, không phải của lô đang chạy</td><td class="good">✅ eval/gold của lô = đúng class, tỉ lệ, cảnh của lô đó</td></tr>
+      <tr><td><strong>So sánh giữa các lô</strong></td><td class="bad">⚠️ trông như so sánh được, thực ra đo trên 2 tập khác nhau</td><td class="good">✅ báo cáo tách theo lô; muốn so thì dùng <em>anchor set</em> cố định</td></tr>
+      <tr><td><strong>Rò rỉ xuyên lô</strong></td><td class="bad">⚠️ lô 2 có thể gán ảnh eval của lô 1</td><td class="good">✅ chặn 1 chỗ (exclude theo từng lô)</td></tr>
+      <tr><td><strong>Chi phí setup</strong></td><td class="bad">1 lần</td><td class="warnc">× số lô (chấp nhận được — bắt buộc để đo đúng)</td></tr>
+      <tr><td><strong>Gold set đo lỗi</strong></td><td class="bad">⚠️ gold chung không đo được lỗi ở class hiếm <em>của lô đang gán</em></td><td class="good">✅ 200 ảnh lát theo class_histogram của lô đó</td></tr>
     </tbody>
   </table>
   </div>
 
   <div class="callout green">
-    <div class="co-label">Quy tắc nhất quán về version giữa nhiều bộ</div>
+    <div class="co-label">Quy tắc nhất quán về version giữa nhiều lô</div>
     <p>
-      Version <strong>nội dung dữ liệu</strong> là <strong>theo bộ</strong> (<code>workspaces/lot_001/releases/v1/</code>) ·
-      version <strong>model</strong> là <strong>toàn cục</strong> (<code>versions/vN/</code>, train trên tích luỹ mọi bộ).
+      Version <strong>nội dung dữ liệu</strong> là <strong>theo lô</strong> (<code>lot_001/releases/v1/</code>) ·
+      version <strong>model</strong> cũng là <strong>theo lô</strong> (<code>lot_001/models/v1/</code>) —
+      vì mỗi model được đo trên <strong>eval của chính lô đó</strong>, đào tạo trên <strong>dữ liệu của chính lô đó</strong>.
       <br><br>
-      <em>Tích luỹ qua bộ = tích luỹ qua vòng.</em> Đó là cách M50 mang giá trị từ bộ này sang bộ sau.
+      <strong>Không có "model toàn cục" thuộc về code repo</strong> — vì mỗi checkpoint mang câu trả lời
+      "giỏi cỡ nào <em>trên lô nào</em>", và câu trả lời đó chỉ có nghĩa khi đi kèm bộ đo của lô đó.
+      <br><br>
+      <em>Tích luỹ qua lô = tích luỹ qua vòng.</em> Đó là cách M50 mang giá trị từ lô này sang lô sau:
+      lô sau <strong>mượn weights</strong> của lô trước (nếu class tương thích) — nhưng <strong>luôn đo lại trên eval riêng của mình</strong>.
     </p>
   </div>
 
   <div class="callout">
-    <div class="co-label">Về <code>workspaces/&lt;lot&gt;/logs/</code> và <code>workspaces/&lt;lot&gt;/metrics/</code></div>
+    <div class="co-label">Về <code>lot_001/logs/</code> và <code>lot_001/metrics/</code></div>
     <p>
-      Đây là <strong>bản lọc theo bộ</strong>, <strong>không phải nơi ghi gốc</strong>.
-      Nơi ghi gốc duy nhất vẫn là <code>03_annotation_qc/logs/</code> và <code>metrics/</code> ở gốc repo (theo R2).
-      <code>workspaces/&lt;lot&gt;/logs/</code> = các dòng log có <code>set_id = &lt;lot&gt;</code> ·
-      <code>workspaces/&lt;lot&gt;/metrics/</code> = các file metric của bộ đó.
+      Đây là <strong>bản lọc theo lô</strong>, <strong>không phải nơi ghi gốc</strong>.
+      Nơi ghi gốc duy nhất là <code>lot_001/logs/</code> và <code>lot_001/metrics/</code> — <strong>trong dataset repo của lô đó</strong>.
+      Code repo chỉ giữ <code>metrics/</code> tổng hợp toàn hệ (bản roll-up, có cột <code>lot_id</code>).
+      <code>lot_00N/logs/</code> = các dòng log có <code>set_id = &lt;lot&gt;</code> ·
+      <code>lot_00N/metrics/</code> = các file metric của bộ đó.
       <br><br>
       <strong>Không có 2 nơi ghi cùng 1 nội dung</strong> — bản ở cấp bộ là <em>kết quả lọc</em> của bản gốc, được sinh lại từ bản gốc bằng script.
     </p>
@@ -993,11 +1111,11 @@ footer .updated span{color:var(--accent)}
   <table>
     <thead><tr><th>File</th><th>Ai ghi</th><th>Xung đột git?</th><th>Lý do</th></tr></thead>
     <tbody>
-      <tr><td class="mono">workspaces/*/runs/rN/labels_raw/*</td><td class="mono">người gán</td><td class="good">❌ không</td><td>file riêng của từng job</td></tr>
-      <tr><td class="mono">workspaces/*/runs/rN/jobs/*/status.json</td><td class="mono">1 người</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
-      <tr><td class="mono">workspaces/*/runs/rN/jobs/*/batch.json</td><td class="mono">N1</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
-      <tr><td class="mono">workspaces/*/releases/vN/manifest.csv</td><td class="mono"><strong>N4 (1 người)</strong></td><td class="good">❌ không</td><td>file dùng chung → 1 người ghi</td></tr>
-      <tr><td class="mono">workspaces/&lt;lot&gt;/bench/split.json</td><td class="mono"><strong>N1 (1 người)</strong></td><td class="good">❌ không</td><td>đóng băng từ vòng 1, không ai sửa</td></tr>
+      <tr><td class="mono">lot_00N/runs/rN/labels_raw/*</td><td class="mono">người gán</td><td class="good">❌ không</td><td>file riêng của từng job</td></tr>
+      <tr><td class="mono">lot_00N/runs/rN/jobs/*/status.json</td><td class="mono">1 người</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
+      <tr><td class="mono">lot_00N/runs/rN/jobs/*/batch.json</td><td class="mono">N1</td><td class="good">❌ không</td><td>1 job = 1 file</td></tr>
+      <tr><td class="mono">lot_00N/releases/vN/manifest.csv</td><td class="mono"><strong>N4 (1 người)</strong></td><td class="good">❌ không</td><td>file dùng chung → 1 người ghi</td></tr>
+      <tr><td class="mono">lot_00N/releases/vN/split_val.csv</td><td class="mono"><strong>N1 (1 người)</strong></td><td class="good">❌ không</td><td>đóng băng từ vòng 1, không ai sửa</td></tr>
     </tbody>
   </table>
   </div>
@@ -1010,7 +1128,7 @@ footer .updated span{color:var(--accent)}
 
 <!-- ============ 7 ============ -->
 <section id="s7">
-  <div class="sec-head"><span class="sec-num">07</span><h2>Quản lý version — 5 loại</h2></div>
+  <div class="sec-head"><span class="sec-num">07</span><h2>Quản lý version — 7 loại</h2></div>
   <p class="sec-lead">
     "dataset versioned" trong đề bài không phải 1 thứ mà là <strong>5 thứ</strong>, mỗi thứ trả lời 1 câu hỏi khác nhau.
   </p>
@@ -1019,12 +1137,14 @@ footer .updated span{color:var(--accent)}
   <table>
     <thead><tr><th>Loại version</th><th>Version cái gì</th><th>Cơ chế</th><th>Trả lời câu hỏi</th></tr></thead>
     <tbody>
-      <tr><td><strong>Nội dung dữ liệu</strong></td><td class="mono">workspaces/&lt;lot&gt;/releases/vN/</td><td>thư mục + git tag <code>vN-data</code></td><td>"lần chạy này dùng đúng bộ ảnh này"</td></tr>
-      <tr><td><strong>Mô hình</strong></td><td class="mono">versions/vN/</td><td>thư mục + <code>train_meta.yaml</code></td><td>"v1 train trên dataset nào, seed mấy"</td></tr>
-      <tr><td><strong>Roster ảnh</strong></td><td class="mono">workspaces/*/runs/rN/picks.csv</td><td>CSV kèm lý do chọn</td><td>"lần chạy này gán ảnh nào, vì lý do gì"</td></tr>
-      <tr><td><strong>Nhãn đã release</strong></td><td class="mono">workspaces/&lt;lot&gt;/releases/vN/labels/</td><td>thư mục + git tag <code>vN-data</code></td><td>"lần chạy này dùng đúng bộ ảnh này"</td></tr>
-      <tr><td><strong>Bộ đo của lô</strong><br>(val + eval + gold)</td><td class="mono">workspaces/&lt;lot&gt;/bench/</td><td><strong>đóng băng</strong> từ vòng 1, seed=42</td><td>"mọi vòng của lô này đều đo trên cùng 150 ảnh"</td></tr>
-      <tr><td><strong>Registry</strong></td><td class="mono">registry/datasets.csv</td><td>1 dòng / version của bộ</td><td>"bộ nào đã có version nào, ở đâu, sinh từ commit nào"</td></tr>
+      <tr><td><strong>Nội dung dữ liệu</strong></td><td class="mono">lot_00N/releases/vN/</td><td>thư mục + git tag <code>vN-data</code></td><td>"lần chạy này dùng đúng bộ ảnh này"</td></tr>
+      <tr><td><strong>Mô hình (của lô này)</strong></td><td class="mono">lot_00N/models/vN/</td><td>thư mục trong dataset repo + <code>train_meta.yaml</code> + <code>weights_ref.yaml</code></td><td>"v1 của lô này train trên dataset nào, đo trên eval nào, weights ở đâu"</td></tr>
+      <tr><td><strong>Roster ảnh</strong></td><td class="mono">lot_00N/runs/rN/picks.csv</td><td>CSV kèm lý do chọn</td><td>"lần chạy này gán ảnh nào, vì lý do gì"</td></tr>
+      <tr><td><strong>Nhãn đã release</strong></td><td class="mono">lot_00N/releases/vN/labels/</td><td>thư mục + git tag <code>vN-data</code></td><td>"lần chạy này dùng đúng bộ ảnh này"</td></tr>
+      <tr><td><strong>Bộ đo của lô</strong><br>(val + eval + gold)</td><td class="mono">lot_00N/eval/ · test/ · gold/</td><td><strong>đóng băng</strong> từ vòng 1, seed=42 — <em>riêng từng lô</em></td><td>"mọi vòng của lô này đều đo trên cùng 150 ảnh"</td></tr>
+      <tr><td><strong>Anchor chung</strong><br>(mốc so sánh giữa các lô)</td><td class="mono">anchor/ (1 tập nhỏ, đóng băng từ đầu)</td><td>seed cố định — không thuộc lô nào, không dùng để quyết định</td><td>"lô này so với lô trước thì tiến hay lùi"</td></tr>
+      <tr><td><strong>Registry</strong></td><td class="mono">registry/datasets.csv (code repo)</td><td>1 dòng / version của lô</td><td>"lô nào đã có version nào, ở đâu, sinh từ commit nào"</td></tr>
+      <tr><td><strong>Model toàn cục</strong><br>(mượn qua lô)</td><td class="mono">model_registry/registry.yaml (con trỏ) + object store (weights)</td><td>Model registry (MLflow / S3 / W&amp;B)</td><td>"lô này dùng model của lô trước, sha256 bao nhiêu"</td></tr>
     </tbody>
   </table>
   </div>
@@ -1062,11 +1182,107 @@ footer .updated span{color:var(--accent)}
     </p>
   </div>
 
+  <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Checkpoint qua các vòng — metadata trong dataset repo của lô, weights ngoài git</h3>
+  <p class="sec-lead">
+    Đây là chỗ dễ sai nhất khi áp dụng học thuyết <em>mọi lô ảnh đều dùng 1 bộ code</em>.
+    <br><br>
+    <strong>Câu hỏi bạn đặt ra:</strong> <em>"các version của model qua các vòng của chu trình" lưu ở đâu?</em>
+    <br>
+    <strong>Đáp:</strong> <code>models/v0/</code>, <code>models/v1/</code>, <code>models/v2/</code> là <strong>thư mục con của dataset repo của chính lô đó</strong>
+    (<code>lot_001/models/v1/</code>) — <em>không</em> đặt ở gốc code repo.
+    <br><br>
+    Lý do: mỗi checkpoint mang câu trả lời <strong>"giỏi cỡ nào, trên bộ đo nào"</strong>.
+    Nếu đặt chung ở code repo thì <code>metrics.json</code> của v1 lô A và v1 lô B sẽ nằm chung thư mục
+    → <strong>không biết số mAP đó đo trên eval của lô nào</strong> → vô nghĩa.
+    Đây đúng là lỗi "lưu riêng biệt" mà học thuyết 1 bộ code cảnh báo.
+  </p>
+
+  <div class="callout warn">
+    <div class="co-label">Vì sao checkpoint không được nằm trong git</div>
+    <p>
+      Mỗi vòng sinh ra 1 checkpoint (~5–50 MB). Nếu để trong git: repo phình to,
+      history nặng dần theo số vòng, và clone phải tải hết — trong khi 99% người dùng
+      chỉ cần <strong>metadata</strong> để biết vòng 3 dùng model nào, sha256 bao nhiêu.
+      <br><br>
+      Thêm nữa: <strong>checkpoint là tài nguyên dùng chung giữa các lô</strong> (lô sau dùng prelabel của lô trước).
+      Nếu nó nằm trong git của 1 lô thì lô sau không "mượn" được mà không phá vỡ ranh giới lô.
+    </p>
+  </div>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Thứ</th><th>Đặt ở đâu</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Weights</strong> (<code>.pt</code>, <code>.onnx</code>, <code>.safetensors</code>)</td><td class="mono">Object store / Model registry<br>(S3, MinIO, MLflow, W&amp;B Artifacts)</td><td class="good">Nặng, sinh lại được, dùng chung nhiều lô</td></tr>
+      <tr><td><strong>Metadata model</strong> (<code>train_meta.yaml</code>, sha256, dataset ref, metrics)</td><td class="mono">Dataset repo của lô — <code>lot_00N/models/vN/</code></td><td class="good">Nhỏ, không tạo lại được, cần audit — và <em>phải</em> nằm cạnh lô của nó</td></tr>
+      <tr><td><strong>Con trỏ</strong> (uri + hash)</td><td class="mono">Dataset repo — <code>lot_00N/models/vN/weights_ref.yaml</code></td><td class="good">Tra cứu 1 nơi: model nào ở đâu</td></tr>
+      <tr><td><strong>Metrics của vòng</strong></td><td class="mono">Dataset repo — <code>lot_00N/models/vN/metrics.json</code> (đo trên eval của lô) + <code>lot_00N/metrics/</code></td><td class="good">Nhỏ, cần cho báo cáo</td></tr>
+      <tr><td><strong>Ảnh</strong></td><td class="mono">Object store (S3) — ngoài git</td><td class="good">Nặng, không đổi</td></tr>
+      <tr><td><strong>Nhãn, manifest, split, gold</strong></td><td class="mono">Git — trong dataset repo của lô</td><td class="good">Không tạo lại được, phải lưu</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tree">
+<pre><code><span class="f">model_registry/</span>                        <span class="s">★ TRONG GIT — chỉ metadata</span>
+├── registry.yaml                <span class="s">✅</span>  model_id → uri, sha256, trained_at, dataset_ref
+├── v0.yaml                      <span class="s">✅</span>  COCO pretrained baseline
+├── v1.yaml                      <span class="s">✅</span>  train_meta: dataset_ref, seed, hyperparams
+├── v2.yaml                      <span class="s">✅</span>
+└── v3.yaml                      <span class="s">✅</span>
+
+<span class="c"># registry.yaml — tra cứu: model này nằm ở đâu, sha256 bao nhiêu</span>
+model_id: m50-v1
+weights_uri: s3://m50-models/m50-v1/best.pt
+sha256: 9f2c...
+dataset_ref: ds://lot_001-releases/v1   <span class="c">← trỏ tới dataset repo + version</span>
+seed: 42
+trained_at: 2026-12-08T09:12:00
+metrics_ref: s3://m50-metrics/m50-v1/eval.json</code></pre>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Lineage: từ 1 box trong ảnh đến checkpoint</div>
+    <p>
+      <code>box_provenance.csv</code> → <code>prelabel_model: m50-v1</code> → <code>registry.yaml</code> →
+      <code>s3://…/m50-v1/best.pt</code> + <code>sha256</code> → <code>train_meta.dataset_ref</code> →
+      <code>ds://lot_001-releases/v1</code> → <code>git tag v1-data</code> → đúng bộ nhãn đã dùng để train.
+      <br><br>
+      <strong>Không cần checkout code repo để trả lời "model này sinh ra từ dữ liệu nào".</strong>
+    </p>
+  </div>
+
+  <div class="callout violet">
+    <div class="co-label">3 lựa chọn lưu weights — chọn theo quy mô</div>
+    <p>
+      <strong>① MLflow / W&amp;B</strong> — có sẵn UI, version, lineage, metrics. <em>Dùng khi đã có hạ tầng.</em><br>
+      <strong>② S3/MinIO + <code>registry.yaml</code></strong> — rẻ, tự kiểm soát, đủ cho demo. <em>Lựa chọn mặc định của tài liệu này.</em><br>
+      <strong>③ Git-LFS</strong> — đơn giản nhất nếu chỉ 1–2 vòng, nhưng <strong>không mở rộng</strong>:
+      mỗi vòng thêm 1 file LFS, clone nặng dần, và vẫn gộp model với code của từng lô.
+      <br><br>
+      <strong>Khuyến nghị:</strong> ② cho demo, ① khi lên production. <strong>③ không dùng</strong> cho vòng lặp nhiều vòng.
+    </p>
+  </div>
+
+  <div class="callout warn">
+    <div class="co-label">Bẫy kinh điển: prelabel theo vòng bị lưu lặp lại trong git</div>
+    <p>
+      Mỗi vòng lại sinh 1 bản prelabel (<code>02_auto_labeling/prelabel/vN/scores.csv</code>).
+      Bản này <strong>không tạo lại được</strong> nếu đã xoá model cũ → người ta "giữ lại cho an toàn" và commit vào git.
+      <br><br>
+      → Kết quả: repo chứa dấu vết của <em>mọi</em> vòng của <em>mọi</em> lô — đúng cái lỗi "lưu riêng biệt" mà học thuyết 1 bộ code cảnh báo.
+      <br><br>
+      <strong>Cách sửa:</strong> prelabel của vòng N được lưu vào <strong>object store theo lô</strong>
+      (<code>s3://m50-prelabel/lot_001/r1/</code>), còn git chỉ giữ <strong>con trỏ + hash</strong>.
+      Muốn phục hồi prelabel cũ thì lấy lại từ store theo hash — không cần nó nằm trong git.
+    </p>
+  </div>
+
   <h3 style="font-size:18px;font-weight:640;margin:26px 0 10px">Manifest — truy vết 1 ảnh</h3>
 <pre><code>image_id,set_id,run,job_id,annotator,reviewer,annot_time_s,n_boxes,
 prelabel_version,qc_verdict,gold_check,raw_label_path,final_label_path,labeled_at
 <span class="c">bdd_00001.jpg,lot_001,r1,j01,N1,N4,42.3,7,v0,PASS,PASS,</span>
-<span class="c">  workspaces/lot_001/runs/r1/labels_raw/bdd_00001.txt, releases/v1/labels/bdd_00001.txt,2026-12-08T09:12:00</span></code></pre>
+<span class="c">  lot_001/runs/r1/labels_raw/bdd_00001.txt, releases/v1/labels/bdd_00001.txt,2026-12-08T09:12:00</span></code></pre>
 
   <div class="callout">
     <div class="co-label">Đọc 5 khóa theo yêu cầu Day19</div>
@@ -1292,7 +1508,7 @@ time_saved% = (mean_a − mean_b) / mean_a
       Quy tắc 3 (95% upper bound khi 0 lỗi): <code>upper ≈ 3/n</code>.
       <br><br>
       <strong>Con số 200 là số ảnh dùng để đo của MỖI LÔ</strong>, không phải 200 ảnh cố định dùng chung mãi mãi.
-      Mỗi lô có <strong>bộ gold riêng</strong> trong <code>workspaces/&lt;lot&gt;/bench/gold/</code>,
+      Mỗi lô có <strong>bộ gold riêng</strong> trong <code>lot_00N/gold/</code>,
       cân bằng theo phân phối class của lô đó → <strong>đóng băng</strong>, dùng lại cho mọi vòng của lô.
       <br><br>
       • Lấy từ <code>labeled/</code> — chỉ nơi có GT sẵn (ảnh từ <code>unlabeled/</code> không có GT)
@@ -1415,12 +1631,12 @@ B) gán K=250 ảnh <span class="k">HARD CASE</span>   từ pool → train → m
   <table>
     <thead><tr><th style="width:40px">#</th><th>Câu hỏi</th><th>File trả lời</th></tr></thead>
     <tbody>
-      <tr><td class="mono">1</td><td>Ảnh này ở đâu, thuộc lô nào, GT ở đâu?</td><td class="mono">workspaces/&lt;lot&gt;/data_manifest.csv · bench/split.json</td></tr>
-      <tr><td class="mono">2</td><td>Ai gán, ai duyệt, lần chạy nào, job nào, QC ra sao?</td><td class="mono">workspaces/&lt;lot&gt;/releases/vN/manifest.csv</td></tr>
+      <tr><td class="mono">1</td><td>Ảnh này ở đâu, thuộc lô nào, GT ở đâu?</td><td class="mono">lot_00N/lot.yaml · lot_00N/releases/vN/split_val.csv</td></tr>
+      <tr><td class="mono">2</td><td>Ai gán, ai duyệt, lần chạy nào, job nào, QC ra sao?</td><td class="mono">lot_00N/releases/vN/manifest.csv</td></tr>
       <tr><td class="mono">3</td><td>Nhãn thô vs nhãn sau QC khác nhau ở đâu?</td><td class="mono">runs/rN/labels_raw/ <span class="bad">vs</span> releases/vN/labels/</td></tr>
       <tr><td class="mono">4</td><td>Job đó có lỗi gì, gold set ra sao, tốn bao lâu?</td><td class="mono">03_annotation_qc/logs/{qc_report.csv, gold_result.csv, agreement.json, annot_time.csv}</td></tr>
       <tr><td class="mono">5</td><td><strong>Box nào do model sinh ra?</strong></td><td class="mono">releases/vN/provenance.csv</td></tr>
-      <tr><td class="mono">6</td><td>Giữa lần chạy 1 và 2, ảnh này có bị đổi nhãn không?</td><td class="mono"><code>git diff v1-data v2-data -- data/workspaces/</code></td></tr>
+      <tr><td class="mono">6</td><td>Giữa lần chạy 1 và 2, ảnh này có bị đổi nhãn không?</td><td class="mono"><code>git diff v1-data v2-data -- ml-data/</code></td></tr>
     </tbody>
   </table>
   </div>
@@ -1435,7 +1651,7 @@ B) gán K=250 ảnh <span class="k">HARD CASE</span>   từ pool → train → m
 
   <h3 style="font-size:18px;font-weight:640;margin:22px 0 10px">Lịch sử rework của 1 job — đọc bằng git log</h3>
 
-<pre><code>$ git log data/workspaces/lot_001/runs/r1/jobs/j01/
+<pre><code>$ git log data/lot_001/runs/r1/jobs/j01/
   a1b2c3  <span class="c">QC fail: 3 lỗi rule + gold 3.1% → rework</span>
   d4e5f6  <span class="c">QC pass: 0 lỗi rule, gold 1.2%</span>
   9f8e7d  <span class="c">gán xong: 100 frames, N1</span></code></pre>
@@ -1451,14 +1667,14 @@ B) gán K=250 ảnh <span class="k">HARD CASE</span>   từ pool → train → m
     <div class="pf-head">Reproducibility</div>
     <div class="pf-row"><span class="pf-k">Tham số</span><span class="pf-v"><b><code>config.yaml</code></b> — 1 nguồn sự thật, có <code>seed: 42</code></span></div>
     <div class="pf-row"><span class="pf-k">Dữ liệu</span><span class="pf-v">git tag <code>vN-data</code> → <code>git checkout vN-data</code> → đúng bộ ảnh + đúng nhãn</span></div>
-    <div class="pf-row"><span class="pf-k">Mô hình</span><span class="pf-v"><code>versions/vN/train_meta.yaml</code> — dataset, seed, hyperparams, mô hình nền</span></div>
+    <div class="pf-row"><span class="pf-k">Mô hình</span><span class="pf-v"><code>lot_001/models/vN/train_meta.yaml</code> — dataset, seed, hyperparams, mô hình nền, eval đã dùng</span></div>
     <div class="pf-row"><span class="pf-k">Môi trường</span><span class="pf-v"><code>environment.yml</code> + <code>requirements.txt</code></span></div>
   </div>
 </section>
 
 <!-- ============ 12 ============ -->
 <section id="s12">
-  <div class="sec-head"><span class="sec-num">12</span><h2>Vận hành — 1 code, nhiều bộ dữ liệu</h2></div>
+  <div class="sec-head"><span class="sec-num">12</span><h2>Vận hành — 1 code, nhiều lô</h2></div>
   <p class="sec-lead">
     Nguyên tắc Day19: <em>"Người không làm lại việc máy làm được. Toàn bộ quy trình được đóng gói thành
     một script tổng (<code>chay_tuan.sh</code>) chạy tự động theo lịch trình."</em>
@@ -1471,6 +1687,10 @@ B) gán K=250 ảnh <span class="k">HARD CASE</span>   từ pool → train → m
       pipeline tự tạo thư mục output riêng cho mỗi bộ.
       <br><br>
       Thêm bộ mới = thêm ~8 dòng YAML, <strong>không viết lại code</strong>.
+      <br><br>
+      <strong>Không nên đổi tên bộ trong code.</strong> Mỗi lô có <strong>một id ổn định</strong>
+      (<code>lot_001</code>) và một <strong>dataset repo riêng</strong>; code repo chỉ tham chiếu tới nó
+      qua <code>config.yaml</code> + <code>datasets.lock.json</code>.
     </p>
   </div>
 
@@ -1486,11 +1706,11 @@ default:
 
 <span class="f">datasets:</span>
   - id: lot_001
-    source: /data/M50/data/workspaces/lot_001/incoming/images
+    source: /data/M50/ml-data/lot_001/incoming/images
     has_gt: false
     class_schema: [car, person, rider]   <span class="c">← điều kiện để dùng lại model của lô trước</span>
     class_prior: {car: 0.90, person: 0.08, rider: 0.02}
-    prelabel_model: v1          <span class="c">← model của lô trước (dùng lại được)</span>
+    prelabel_model: lot_001/models/v1   <span class="c">← MƯỢN weights của lô trước (nếu class tương thích)</span>
     deadline: 2026-12-20
     budget_frames: 10000
     runs: 5
@@ -1498,13 +1718,45 @@ default:
     frames_per_job: 100
 
   - id: lot_002          <span class="c">← bộ sau: KHÔNG đổi code, chỉ thêm entry</span>
-    source: /data/M50/data/workspaces/lot_002/incoming/images
+    source: /data/M50/data/lot_002/incoming/images
     has_gt: false
     class_schema: [car, person, rider]   <span class="c">← CÙNG tập class → dùng lại được model v1</span>
     class_prior: {car: 0.70, person: 0.20, rider: 0.10}
-    prelabel_model: v1
+    prelabel_model: lot_001/models/v1
     deadline: 2027-01-05
     budget_frames: 15000</code></pre>
+
+<pre><code><span class="c"># datasets.lock.json — chốt phiên bản dataset mà code đang chạy</span>
+<span class="c"># (tương đương dvc.lock: pin commit / tag của dataset repo)</span>
+{
+  <span class="f">"lot_001"</span>: {
+    <span class="f">"repo"</span>: <span class="s">"git@gitlab.corp:ml-data/lot_001.git"</span>,
+    <span class="f">"rev"</span>: <span class="s">"v1-data"</span>,
+    <span class="f">"commit"</span>: <span class="s">"a1b2c3d"</span>,
+    <span class="f">"sets"</span>: {<span class="f">"eval"</span>: <span class="s">"eval"</span>, <span class="f">"test"</span>: <span class="s">"test"</span>, <span class="f">"gold"</span>: <span class="s">"gold"</span>, <span class="f">"val"</span>: <span class="s">"releases/v1/split_val.csv"</span>},
+    <span class="f">"exclude"</span>: <span class="s">"exclude.json#ids"</span>
+  },
+  <span class="f">"lot_002"</span>: {
+    <span class="f">"repo"</span>: <span class="s">"git@gitlab.corp:ml-data/lot_002.git"</span>,
+    <span class="f">"rev"</span>: <span class="s">"v1-data"</span>,
+    <span class="f">"commit"</span>: <span class="s">"e4f5a6b"</span>,
+    <span class="f">"sets"</span>: {<span class="f">"eval"</span>: <span class="s">"eval"</span>, <span class="f">"test"</span>: <span class="s">"test"</span>, <span class="f">"gold"</span>: <span class="s">"gold"</span>, <span class="f">"val"</span>: <span class="s">"releases/v1/split_val.csv"</span>},
+    <span class="f">"exclude"</span>: <span class="s">"exclude.json#ids"</span>
+  }
+}</code></pre>
+
+  <div class="callout green">
+    <div class="co-label">Vì sao cần file lock — "1 bộ code" mà vẫn tái lập được</div>
+    <p>
+      <code>config.yaml</code> trả lời <em>"lô nào"</em> · <code>datasets.lock.json</code> trả lời <em>"đúng phiên bản nào"</em>.
+      <br><br>
+      Nhờ vậy: đổi lô = sửa <strong>config</strong>, không sửa code · chạy lại đúng kết quả cũ = checkout <strong>lock</strong> cũ ·
+      và <strong>mỗi lô vẫn giữ eval/test/gold riêng</strong> vì lock trỏ tới đúng dataset repo của lô đó.
+      <br><br>
+      Đây là mẫu <strong>DVC</strong> (<code>dvc.yaml</code> + <code>dvc.lock</code>) hoặc
+      <strong>Hugging Face Hub</strong> (1 dataset = 1 repo, pin bằng commit SHA / tag) — hai hình thức đều khớp.
+    </p>
+  </div>
 
 <pre><code><span class="c"># Chạy bộ nào thì chỉ định bộ đó</span>
 ./pipeline/run_pipeline.sh --set lot_001
@@ -1513,12 +1765,12 @@ default:
   <div class="callout green">
     <div class="co-label">"Một thư mục, một lệnh" — cấu trúc đầu ra tự sinh</div>
     <p>
-      <code>data/workspaces/lot_001/incoming/images/</code> ← khách hàng đặt ảnh vào đây → pipeline tự tạo
-      <code>pool/ runs/ releases/ logs/ metrics/</code> + <code>workspace.yaml</code>.
+      <code>data/lot_001/incoming/images/</code> ← khách hàng đặt ảnh vào đây → pipeline tự tạo
+      <code>pool/ runs/ releases/ logs/ metrics/</code> + <code>lot.yaml</code>.
       <br><br>
       <strong>Mỗi bộ có thư mục riêng. Cùng code. Cùng cấu trúc. Không code mới.</strong>
       <br><br>
-      Thêm bộ mới = <strong>1 thư mục workspace + 1 entry trong <code>config.yaml</code></strong>.
+      Thêm lô mới = <strong>1 dataset repo mới + 1 entry trong <code>config.yaml</code></strong>.
       Không copy eval, không copy gold bank, không copy ảnh.
     </p>
   </div>
@@ -1532,7 +1784,7 @@ default:
       <tr><td class="mono">T2</td><td>Chấm điểm pool + chọn mẫu</td><td class="mono">score.py → pick_hardcase.py</td><td>Trưởng nhóm</td><td class="mono">picks.csv</td></tr>
       <tr><td class="mono">T3–T4</td><td>Pre-label + người gán trên CVAT</td><td class="mono">prelabel.py → CVAT</td><td>Quản lý</td><td class="mono">labels_raw/ · annot_time.csv</td></tr>
       <tr><td class="mono">T5</td><td>QC tự động + đối chiếu gold</td><td class="mono">qc.py → gold_check.py</td><td>QC</td><td class="mono">qc_report.csv · <strong>quyết định job</strong></td></tr>
-      <tr><td class="mono">T6–CN</td><td>Báo cáo 4 chỉ số + retrain</td><td class="mono">train.py → evaluate.py</td><td>Quản lý dự án</td><td class="mono">versions/vN/ · metrics/</td></tr>
+      <tr><td class="mono">T6–CN</td><td>Báo cáo 4 chỉ số + retrain</td><td class="mono">train.py → evaluate.py</td><td>Quản lý dự án</td><td class="mono">lot_00N/models/vN/ · lot_00N/metrics/</td></tr>
       <tr><td class="mono">T2 tuần sau</td><td>Lặp lại</td><td class="mono">run_pipeline.sh --run N+1</td><td>—</td><td>—</td></tr>
     </tbody>
   </table>
@@ -1561,10 +1813,10 @@ default:
   <span class="f">"released"</span>: [<span class="s">"v1"</span>],
   <span class="f">"trained_models"</span>: {
     <span class="s">"v0"</span>: {"release": null,  <span class="s">"note"</span>: <span class="s">"COCO pretrained, baseline"</span>},
-    <span class="s">"v1"</span>: {"release": <span class="s">"v1"</span>, <span class="s">"checkpoint"</span>: <span class="s">"versions/v1"</span>}
+    <span class="s">"v1"</span>: {"release": <span class="s">"v1"</span>, <span class="s">"checkpoint"</span>: <span class="s">"lot_001/models/v1"</span>}
   },
   <span class="f">"next_release"</span>: <span class="s">"v2"</span>,
-  <span class="f">"next_selection"</span>: <span class="s">"workspaces/lot_001/runs/r2/picks.csv"</span>,
+  <span class="f">"next_selection"</span>: <span class="s">"lot_001/runs/r2/picks.csv"</span>,
   <span class="f">"gold_set"</span>: {"n": 200, "errors": 0, "ci95_upper": 0.015,
                 "threshold": 0.02, "verdict": <span class="s">"PASS"</span>},
   <span class="f">"blocked_by"</span>: null
@@ -1587,9 +1839,10 @@ default:
   <table>
     <thead><tr><th>Tái sử dụng</th><th>Gì được dùng lại</th><th>Lợi ích</th></tr></thead>
     <tbody>
-      <tr><td><strong>Model</strong></td><td class="mono">versions/vN/ → prelabel cho bộ sau</td><td class="good">bộ sau rẻ hơn bộ trước</td></tr>
+      <tr><td><strong>Model</strong></td><td class="mono">lot_00N/models/vN/ → <strong>mượn weights</strong> cho lô sau</td><td class="good">bộ sau rẻ hơn bộ trước</td></tr>
       <tr><td><strong>Code</strong></td><td>một bộ <code>pipeline/</code> cho mọi bộ</td><td class="good">không viết lại</td></tr>
-      <tr><td><strong>Eval + Gold + Val</strong></td><td class="mono">workspaces/&lt;lot&gt;/bench/ (đóng băng)</td><td class="good">dùng lại <em>mọi vòng của lô</em> → mAP v0→v1→v2 so được</td></tr>
+      <tr><td><strong>Eval + Gold + Val</strong></td><td class="mono">lot_00N/eval/ · test/ · gold/ (đóng băng)</td><td class="good">dùng lại <em>mọi vòng của lô</em> → mAP v0→v1→v2 so được</td></tr>
+      <tr><td><strong>Anchor</strong></td><td class="mono">anchor/ (đóng băng từ đầu)</td><td class="good">mốc so sánh <em>giữa các lô</em> — không thay thế bộ đo của lô</td></tr>
       <tr><td><strong>Guideline</strong></td><td class="mono">02_auto_labeling/guideline/</td><td class="good">1 bộ quy tắc cho cả dự án</td></tr>
       <tr><td><strong>Nhãn đã gán</strong></td><td class="mono">releases/vN/ của bộ trước</td><td class="good">train model chung, tích luỹ</td></tr>
       <tr><td><strong>Ảnh có GT</strong></td><td class="mono">nhãn QC-pass của lô trước</td><td class="good">lát gold cho lô sau (1 chiều)</td></tr>
@@ -1630,34 +1883,44 @@ default:
         <td class="mono">metrics/hardcase_yield.csv</td>
       </tr>
       <tr>
-        <td><em>"Mỗi bộ một eval riêng thì so sánh sao?"</em></td>
-        <td>Đúng — và đây là <strong>2 phép thử độc lập</strong>. Mỗi lô có bộ đo riêng đóng băng. Báo cáo <strong>tách theo lô</strong>, không so chéo. Chỉ <em>trong 1 lô</em> thì mọi vòng dùng chung bộ đo đó.</td>
-        <td class="mono">workspaces/&lt;lot&gt;/bench/</td>
+        <td><em>"Mỗi lô một eval riêng thì so sánh sao?"</em></td>
+        <td>Đúng — và đây là <strong>2 phép thử độc lập</strong>. Mỗi lô có bộ đo riêng đóng băng. Báo cáo <strong>tách theo lô</strong>, không so chéo. Muốn so chéo thì dùng <strong>anchor set</strong> cố định làm mốc. Chỉ <em>trong 1 lô</em> thì mọi vòng dùng chung bộ đo đó.</td>
+        <td class="mono">lot_00N/eval/ · test/ · gold/</td>
       </tr>
       <tr>
-        <td><em>"Gold chung thì đo sai class hiếm của bộ?"</em></td>
-        <td>Gold của mỗi lô được lát 200 ảnh có class_histogram gần nhất, cân bằng theo phân phối class của lô đó → đo đúng chỗ quan trọng, không tốn thêm ảnh mới.</td>
-        <td class="mono">workspaces/&lt;lot&gt;/bench/gold/gold_manifest.csv</td>
+        <td><em>"Gold chung thì đo sai class hiếm của lô?"</em></td>
+        <td>Gold của mỗi lô được lát 200 ảnh có class_histogram gần nhất, cân bằng theo phân phối class của lô đó → đo đúng chỗ quan trọng, không tốn thêm ảnh mới. <strong>Gold không bao giờ dùng chung giữa 2 lô.</strong></td>
+        <td class="mono">lot_00N/gold/gold_manifest.csv</td>
       </tr>
       <tr>
         <td><em>"Không tune thì có cần val không?"</em></td>
         <td><strong>Có</strong> — train luôn cần val (early stop, chọn best.pt). Val tách khỏi eval; không rò rỉ vì eval <strong>đóng băng</strong> và không bao giờ tham gia quyết định.</td>
-        <td class="mono">workspaces/&lt;lot&gt;/bench/split.json</td>
+        <td class="mono">lot_00N/releases/vN/split_val.csv</td>
       </tr>
       <tr>
         <td><em>"Ai biết mAP tăng là do rò rỉ?"</em></td>
         <td>Eval 150 ảnh <strong>đóng băng</strong> từ đầu, <code>exclude.json</code> liệt kê, test tự động assert, và eval <strong>không</strong> dùng làm điều kiện dừng.</td>
-        <td class="mono">workspaces/&lt;lot&gt;/bench/split.json · tests/test_no_leakage.py</td>
+        <td class="mono">lot_00N/releases/vN/split_val.csv · tests/test_no_leakage.py</td>
       </tr>
       <tr>
-        <td><em>"Mỗi bộ dữ liệu lại phải viết lại code?"</em></td>
+        <td><em>"Mỗi lô một eval riêng thì có còn là 1 bộ code không?"</em></td>
+        <td><strong>Có</strong> — và đây là điểm cần nói rõ: <strong>code thì chung, bộ đo thì riêng.</strong> Code đọc <code>config.yaml</code> + <code>datasets.lock.json</code> để biết lô nào đang chạy và bộ đo của lô đó ở đâu. Riêng bộ đo là để <em>đo đúng</em>, không phải để tách code.</td>
+        <td class="mono">config.yaml · datasets.lock.json</td>
+      </tr>
+      <tr>
+        <td><em>"Checkpoint model các vòng để trong git được không?"</em></td>
+        <td><strong>Không</strong>. Weights nằm ở object store / model registry; git chỉ giữ <code>lot_00N/models/vN/weights_ref.yaml</code> (uri + sha256) + <code>model_registry/registry.yaml</code> (dòng chỉ mục). Lý do: nặng, tạo lại được — để trong git sẽ trộn model của lô này vào lô khác.</td>
+        <td class="mono">lot_00N/models/vN/weights_ref.yaml · model_registry/registry.yaml · .gitignore</td>
+      </tr>
+      <tr>
+        <td><em>"Mỗi lô dữ liệu lại phải viết lại code?"</em></td>
         <td>Không. Bộ dữ liệu là entry trong <code>config.yaml</code>; <code>run_pipeline.sh --set set_XXX</code>. Thêm bộ = thêm 8 dòng YAML.</td>
         <td class="mono">config.yaml · pipeline/run_pipeline.py</td>
       </tr>
       <tr>
         <td><em>"Nhiều bộ dữ liệu chồng nhau trong 1 git?"</em></td>
-        <td>Không. Git chỉ chứa code + text (~1.2 MB / bộ); ảnh (~4 GB / bộ) nằm ngoài git. 20 bộ ≈ 25 MB text.</td>
-        <td class="mono">.gitignore · data/workspaces/</td>
+        <td>Không. Code chung ở 1 repo; mỗi lô có dataset repo riêng; git chỉ chứa code + metadata + text (~1.2 MB / bộ); ảnh (~4 GB / bộ) và weights nằm ngoài git.</td>
+        <td class="mono">.gitignore · datasets.lock.json · ml-data/</td>
       </tr>
       <tr>
         <td><em>"Ai biết bộ nào dùng phiên bản nhãn nào?"</em></td>
@@ -1675,8 +1938,8 @@ default:
     <thead><tr><th>Yêu cầu đề bài</th><th>Cấu trúc này có gì</th></tr></thead>
     <tbody>
       <tr><td><strong>Demo end-to-end</strong></td><td class="mono">pipeline/run_pipeline.py + stages/ + dashboard/ + reports/slides/</td></tr>
-      <tr><td><strong>dataset versioned</strong></td><td class="mono">workspaces/&lt;lot&gt;/releases/vN/ + git tag vN-data + workspaces/&lt;lot&gt;/bench/ đóng băng + registry/datasets.csv</td></tr>
-      <tr><td><strong>model before/after</strong></td><td class="mono">versions/v0,v1,v2 + metrics/eval_results.csv</td></tr>
+      <tr><td><strong>dataset versioned</strong></td><td class="mono">lot_00N/releases/vN/ + git tag vN-data + lot_00N/eval,test,gold đóng băng + registry/datasets.csv</td></tr>
+      <tr><td><strong>model before/after</strong></td><td class="mono">lot_00N/models/v0,v1,v2 + lot_00N/metrics/eval_results.csv</td></tr>
       <tr><td><strong>Quality gain</strong></td><td class="mono">metrics/hardcase_yield.csv (2 nhánh cùng budget K)</td></tr>
       <tr><td><strong>annotation time saved</strong></td><td class="mono">logs/annot_time.csv → metrics/annot_time_summary.csv (paired)</td></tr>
       <tr><td><strong>reproducibility</strong></td><td class="mono">config.yaml + seed 42 + manifest + git tag + train_meta.yaml</td></tr>
@@ -1689,7 +1952,7 @@ default:
 
   <div class="grid3">
     <div class="card gold-l">
-      <h3><code>workspaces/&lt;lot&gt;/bench/gold/</code></h3>
+      <h3><code>lot_00N/gold/</code></h3>
       <p class="warnc">Không có thì không chứng minh được nhãn đúng — 25 ảnh chỉ chứng minh được lỗi ≤ 12%. Lát theo class_histogram còn loại được lỗi "đo sai class hiếm".</p>
     </div>
     <div class="card gold-l">
@@ -1701,7 +1964,7 @@ default:
       <p class="warnc">Không có thì ảnh eval lọt vào pool → mAP tăng giả → mất trắng toàn bộ kết quả.</p>
     </div>
     <div class="card gold-l">
-      <h3><code>workspaces/&lt;lot&gt;/bench/split.json</code></h3>
+      <h3><code>lot_00N/releases/vN/split_val.csv</code></h3>
       <p class="warnc">Không có thì không tái lập được model (early stop phụ thuộc val), và mỗi vòng sẽ đo trên val khác → mAP v0→v1→v2 không so được.</p>
     </div>
     <div class="card gold-l">
@@ -1710,7 +1973,11 @@ default:
     </div>
     <div class="card gold-l">
       <h3><code>pool.csv</code> (không phải thư mục ảnh)</h3>
-      <p class="warnc">Không có thì copy ảnh ở nhiều nơi → mất 4 GB/bộ và không biết ảnh nào là bản gốc.</p>
+      <p class="warnc">Không có thì copy ảnh ở nhiều nơi → mất 4 GB/lô và không biết ảnh nào là bản gốc.</p>
+    </div>
+    <div class="card gold-l">
+      <h3><code>lot_00N/models/</code> + <code>model_registry/</code> + <code>datasets.lock.json</code></h3>
+      <p class="warnc">Không có thì không trả lời được "model vòng này sinh từ dữ liệu nào" và không tái lập được — mà weights thì tuyệt đối không được nằm trong git.</p>
     </div>
   </div>
 
@@ -1729,15 +1996,157 @@ default:
       <br>
       <strong>Val / Eval / Gold:</strong> cả 3 thuộc về <em>1 lô</em>, đóng băng ở vòng 1 và dùng lại cho mọi vòng của lô đó.
       <br>
-      <strong>Giữa 2 lô:</strong> không chia sẻ gì — <em>chỉ model đã train</em> là đi xuyên được (nếu cùng tập class).
+      <strong>Giữa 2 lô:</strong> không chia sẻ gì — <em>chỉ model đã train</em> là đi xuyên được (nếu cùng tập class); muốn so thì dùng <strong>anchor set</strong> cố định làm mốc.
       <br>
       <strong>Luân chuyển:</strong> mỗi lần chạy = 1 commit + 1 tag; <code>pipeline/state.json</code> giữ vị trí.
       <br>
       <strong>Điều tra:</strong> <code>manifest.csv</code> (ai gán/review) + <code>provenance.csv</code> (box nào của model) + git log.
       <br>
-      <strong>1 code, N bộ dữ liệu:</strong> bộ dữ liệu là entry trong <code>config.yaml</code>; thêm bộ không cần viết lại code, và git không chồng vì chỉ chứa text.
+      <strong>1 code, N lô:</strong> lô là entry trong <code>config.yaml</code> + <code>datasets.lock.json</code>; thêm lô không cần viết lại code, và git không chồng vì chỉ chứa code + metadata + text.
       <br>
       <strong>Trạng thái mọi lô:</strong> <code>registry/datasets.csv</code> — 1 bảng chỉ mục, không phải chia sẻ dữ liệu.
+      <br>
+      <strong>Checkpoint model qua các vòng:</strong> <strong>không lưu trong git</strong> — weights ở object store / model registry,
+      git chỉ giữ <code>model_registry/vN.yaml</code> + <code>registry.yaml</code> (uri, sha256, dataset_ref).
+    </p>
+  </div>
+
+</section>
+
+<!-- ============ 14 ============ -->
+<section id="s14">
+  <div class="sec-head"><span class="sec-num">14</span><h2>Kiểm tra thực tế — có lỗi "lưu riêng biệt" trong git không?</h2></div>
+  <p class="sec-lead">
+    Học thuyết "mọi lô ảnh đều dùng 1 bộ code" chỉ được chứng minh bằng cách <strong>quét repo thật</strong>:
+    tìm artifact nào mang dấu vết của một lô hay một vòng chạy cụ thể mà lại nằm trong git.
+    <br><br>
+    Dưới đây là <strong>kết quả quét</strong> — và <strong>cách sửa theo quy tắc 1 lô = 1 dataset repo</strong>.
+  </p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead><tr><th>Artifact</th><th>Repo / vị trí</th><th>Phát hiện</th><th>Đích đúng</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">models/final.pt</td>
+        <td class="mono">ActiveLearningPipeline (Day19)</td>
+        <td class="warnc">⚠️ Commit <strong>1 file weights 5.4 MB</strong> vào git; <code>.gitignore</code> ghi <code>*.pt</code> nhưng lại <code>!models/final.pt</code> — tức là cố tình giữ 1 weights trong git.</td>
+        <td class="mono">Object store + <code>registry.yaml</code>; git giữ <code>final.yaml</code> (uri + sha256)</td>
+      </tr>
+      <tr>
+        <td class="mono">results/round{0,1,2}/model.pt</td>
+        <td class="mono">ActiveLearningPipeline</td>
+        <td class="good">✅ Đã .gitignore (<code>results/*/model.pt</code>) — 3 checkpoint các vòng chỉ nằm trên máy.</td>
+        <td class="warnc">Nên thêm: <strong>con trỏ + hash</strong> để biết vòng nào dùng weights nào</td>
+      </tr>
+      <tr>
+        <td class="mono">results/round{0,1,2}/metrics.json</td>
+        <td class="mono">ActiveLearningPipeline</td>
+        <td class="good">✅ Commit — nhỏ, cần cho báo cáo. Đúng nguyên tắc.</td>
+        <td class="mono">Giữ nguyên trong git</td>
+      </tr>
+      <tr>
+        <td class="mono">results/*/preview.jpg</td>
+        <td class="mono">ActiveLearningPipeline</td>
+        <td class="warnc">⚠️ Ảnh preview ~490 KB × 3 vòng ≈ 1.5 MB — ảnh sinh ra, không cần trong git.</td>
+        <td class="mono">.gitignore (chỉ giữ <code>summary.md</code>)</td>
+      </tr>
+      <tr>
+        <td class="mono">out/label/*.html</td>
+        <td class="mono">ActiveLearningPipeline</td>
+        <td class="good">✅ <code>/out/</code> đã gitignore.</td>
+        <td class="mono">Giữ nguyên</td>
+      </tr>
+      <tr>
+        <td class="mono">Day20_WELCOME_clips_prelabel/*.mp4</td>
+        <td class="mono">K5-L2-DAY20-Welcome-SVM</td>
+        <td class="good">✅ <code>*.mp4</code> gitignore — clip thô không lên git.</td>
+        <td class="mono">Giữ nguyên</td>
+      </tr>
+      <tr>
+        <td class="mono">submission/prelabel/*_model.xml</td>
+        <td class="mono">K5-L2-DAY20-Welcome-SVM</td>
+        <td class="good">✅ XML prelabel là <em>bằng chứng</em> (không tạo lại được) → phải commit. Đúng.</td>
+        <td class="mono">Giữ nguyên trong git</td>
+      </tr>
+      <tr>
+        <td class="mono">*.pt / *.onnx / *.safetensors</td>
+        <td class="mono">Mọi repo</td>
+        <td class="bad">❌ Nên có quy tắc <strong>duy nhất</strong>: <code>*.pt</code> luôn gitignore, không có ngoại lệ <code>!models/final.pt</code>.</td>
+        <td class="mono">Ngoại lệ duy nhất: file <strong>≤ 100 MB</strong> được phép nếu là bài nộp bắt buộc — và khi đó ghi rõ trong README</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout red">
+    <div class="co-label">Lỗi đã tìm ra — và cách sửa cụ thể</div>
+    <p>
+      <strong>Lỗi 1 — trọng tâm:</strong> <code>!models/final.pt</code> trong <code>.gitignore</code>.
+      Đây chính là <strong>"lưu riêng biệt"</strong>: 1 model của 1 vòng nằm trong git, trong khi 3 model
+      cùng loại của các vòng khác bị loại khỏi git. Kết quả: <strong>lịch sử model trong git thiếu 2/3 vòng</strong>,
+      và ai clone repo cũng kéo cả 5.4 MB không cần thiết.
+      <br><br>
+      <strong>Cách sửa:</strong>
+      <br>① Bỏ dòng <code>!models/final.pt</code> khỏi <code>.gitignore</code>
+      <br>② Thêm <code>models/final.yaml</code> chứa <code>weights_uri</code> + <code>sha256</code> + <code>dataset_ref</code>
+      <br>③ Đẩy weights lên <code>s3://…/models/&lt;model_id&gt;/best.pt</code> (hoặc MLflow)
+      <br>④ Ghi vào <code>README</code> một câu: "Model nộp bài tải tại &lt;link&gt;, sha256 = &lt;hash&gt;"
+      <br><br>
+      <strong>Lỗi 2:</strong> <code>results/*/preview.jpg</code> (1.5 MB ảnh sinh ra) đang được commit →
+      thêm vào <code>.gitignore</code>.
+      <br><br>
+      <strong>Lỗi 3 — thiếu:</strong> chưa có <code>registry.yaml</code> nối checkpoint với dataset.
+      Không có nó thì không trả lời được "vòng 2 train trên dữ liệu nào" — đó là câu hỏi cốt lõi của reproducibility.
+      <br><br>
+      <strong>Lỗi 4 — nguy hiểm nhất, thuộc loại "lưu riêng biệt":</strong> đặt <code>versions/{v0,v1,v2}/</code>
+      ở <strong>gốc code repo</strong>. Mỗi vòng sinh 1 checkpoint + <code>metrics.json</code> đo trên eval.
+      <br>
+      → Nếu các lô cùng dùng code repo này thì <code>versions/v1/metrics.json</code> của Lô A và của Lô B
+      <strong>đè lên nhau</strong> — và mAP đó đo trên eval của lô nào? Không ai trả lời được.
+      <br><br>
+      <strong>Cách sửa theo quy tắc 1 lô = 1 repo dataset:</strong>
+      <br>① <code>versions/</code> ở gốc code repo → <strong>XÓA</strong>
+      <br>② Chuyển thành <code>lot_001/models/v0/</code>, <code>lot_001/models/v1/</code>, <code>lot_001/models/v2/</code> —
+      <strong>bên trong dataset repo của Lô A</strong>
+      <br>③ Mỗi <code>metrics.json</code> kèm <code>eval_ref: eval/</code> để biết chính xác đo trên eval của lô nào
+      <br>④ Code repo chỉ giữ <code>model_registry/registry.yaml</code> làm <em>dòng chỉ mục</em> (1 dòng / model / lô)
+      <br><br>
+      <strong>Lỗi 5:</strong> <code>02_auto_labeling/prelabel/vN/scores.csv</code> bị commit — đây là <strong>prelabel của 1 vòng cụ thể</strong>,
+      mang dấu vết của lô. Nó phải nằm trong <code>lot_001/runs/rN/</code> (bên cạnh lô của nó), và nếu lớn thì đẩy object store + giữ con trỏ.
+    </p>
+  </div>
+
+  <div class="callout green">
+    <div class="co-label">Quy tắc chung rút ra — 3 câu hỏi cho mọi artifact</div>
+    <p>
+      Trước khi commit 1 file vào git, trả lời 3 câu:
+      <br>
+      <strong>① Nó thuộc về lô nào?</strong> Nếu là của riêng lô nào → sang dataset repo của lô đó (không vào code repo).
+      <br>
+      <strong>② Nó là kết quả của 1 vòng hay của cả hệ thống?</strong> Nếu là kết quả 1 vòng (checkpoint, prelabel, log vòng) → object store + con trỏ.
+      <br>
+      <strong>③ Có tạo lại được không?</strong> Tạo lại được → không commit. Không tạo lại được (nhãn, manifest, split, gold, QC log) → commit.
+      <br><br>
+      <strong>Riêng checkpoint model qua các vòng:</strong> nó là kết quả của 1 vòng <em>của một lô</em>
+      → <strong>metadata của nó</strong> (<code>train_meta.yaml</code>, <code>metrics.json</code>, <code>weights_ref.yaml</code>)
+      nằm trong <strong>dataset repo của chính lô đó</strong> (<code>lot_001/models/v1/</code>) ·
+      <strong>bản thân weights</strong> nằm ở object store · <strong>dòng chỉ mục</strong> nằm ở <code>model_registry/registry.yaml</code> của code repo.
+      <br><br>
+      <strong>Điểm mấu chốt:</strong> <em>weights là thứ duy nhất được chia sẻ qua lô</em> (lô sau mượn để prelabel).
+      Còn <em>metadata và số đo</em> thì tuyệt đối không chia sẻ — vì chúng chỉ có nghĩa khi đi cùng bộ đo của lô đó.
+    </p>
+  </div>
+
+  <div class="callout violet">
+    <div class="co-label">Mẫu .gitignore cho code repo chạy nhiều lô</div>
+    <p>
+      <code>*.pt</code> · <code>*.pth</code> · <code>*.onnx</code> · <code>*.safetensors</code> · <code>*.engine</code> ·
+      <code>*.jpg</code> · <code>*.mp4</code> · <code>prelabel/*/</code> · <code>results/*/preview.jpg</code> ·
+      <code>versions/</code> (nếu còn sót) · <code>ml-data/</code> (nếu để cùng repo) · <code>data/*</code> (trừ <code>data/README.md</code>)
+      <br><br>
+      <strong>Không có dòng <code>!</code> đảo ngược</strong> cho bất kỳ file nhị phân nào.
+      Nếu bài tài liệu bắt buộc nộp weights thì nộp <strong>link tải + sha256</strong>, không nộp file nhị phân vào git.
     </p>
   </div>
 </section>
